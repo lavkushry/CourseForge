@@ -295,9 +295,11 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
 .focus-dock {
   width: 100%;
   margin: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: 0;
-  background: #14151d;
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -388,10 +390,12 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid var(--glass-border);
     border-top: 0;
     border-radius: 0;
-    background: #0c0c0e;
+    background: var(--glass-tint-strong);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     box-shadow: none;
     z-index: 4;
   }
