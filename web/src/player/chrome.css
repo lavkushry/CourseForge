@@ -399,6 +399,99 @@
   z-index: 2;
 }
 
+/* Vertical drag-to-adjust (brightness/volume) indicator — a frosted pill on
+   whichever side is being dragged, matching the seek feedback's "quiet
+   toast" footprint rather than a full HUD. */
+.player-enhanced .cinema-adjust-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 44px;
+  padding: var(--space-3) 0;
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--elevation-3), var(--glass-specular);
+  color: var(--text);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity var(--motion-med) ease;
+}
+.player-enhanced .cinema-adjust-indicator[hidden] {
+  display: flex !important;
+  opacity: 0;
+}
+.player-enhanced .cinema-adjust-indicator.side-left {
+  left: max(16px, var(--safe-left));
+}
+.player-enhanced .cinema-adjust-indicator.side-right {
+  right: max(16px, var(--safe-right));
+}
+.player-enhanced .cinema-adjust-icon {
+  display: flex;
+  width: 18px;
+  height: 18px;
+}
+.player-enhanced .cinema-adjust-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+}
+.player-enhanced .cinema-adjust-track {
+  position: relative;
+  width: 4px;
+  height: 90px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.player-enhanced .cinema-adjust-fill {
+  width: 100%;
+  background: var(--coral);
+  border-radius: var(--radius-full);
+  transition: height 60ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-adjust-indicator {
+    transition: none;
+  }
+  .player-enhanced .cinema-adjust-fill {
+    transition: none;
+  }
+}
+
+/* Long-press speed badge (hold anywhere above the notes zone for 2x). */
+.player-enhanced .cinema-speed-badge {
+  position: absolute;
+  top: max(16px, var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  pointer-events: none;
+  z-index: 2;
+}
+.player-enhanced .cinema-speed-badge[hidden] {
+  display: none;
+}
+
 .player-enhanced.controls-locked .cinema-top-actions,
 .player-enhanced.controls-locked .cinema-control-row,
 .player-enhanced.controls-locked .cinema-center-actions {
