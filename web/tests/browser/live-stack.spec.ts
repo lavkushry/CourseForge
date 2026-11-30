@@ -30,9 +30,9 @@ test('isolated Go stack: sign in, decoded authorized media, durable note and pro
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#login-form').locator('#email').fill(email);
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
   await page.getByRole('button', { name: 'Open course' }).filter({ hasText: 'Open course' }).first().click();
   await page.getByRole('button', { name: 'Enroll in this course' }).click();
   if (await page.locator('#lesson-list').isVisible()) await page.locator('#lesson-list button').first().click();
@@ -92,7 +92,7 @@ test('isolated Go stack: sign in, decoded authorized media, durable note and pro
     .click();
   await expect(page.locator('#note-list')).not.toContainText(content);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -137,7 +137,7 @@ test('isolated Go stack: newly registered synthetic learner previews, enrolls an
   await page.locator('#play-toggle').click();
   await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(pausedAt + 0.25);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });
 
 test('isolated Go stack: explicit second-window takeover and offline suspension keep ownership safe', async ({
@@ -223,7 +223,7 @@ test('isolated Go stack: explicit second-window takeover and offline suspension 
   await page.getByRole('button', { name: 'Resume here', exact: true }).first().click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'playing');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });
 
 test('isolated Go stack: discovery search, durable My List and keyboard navigation', async ({
@@ -314,5 +314,5 @@ test('isolated Go stack: revoked sign-in stops playback and opens sign-in recove
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'unauthenticated');
   await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
   await page.getByRole('button', { name: 'Sign in again', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });

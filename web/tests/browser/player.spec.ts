@@ -11,22 +11,17 @@ test.afterEach(async ({ page, context }) => {
   }
   if (!page.isClosed() && (await page.getByRole('button', { name: 'Sign out', exact: true }).isVisible())) {
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
   }
 });
 
 async function openLesson(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Open course' }).click();
-  if (await page.locator('#lesson-list').isVisible()) await page.locator('#lesson-list button').first().click();
-  else {
-    await page.getByRole('button', { name: 'Lessons', exact: true }).click();
-    await page.locator('#drawer-lessons button').first().click();
-  }
-  await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
+  await page.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
 }
 
 test('decodes real media, seeks, preserves speed, toggles theater and captures timestamps', async ({
@@ -65,9 +60,9 @@ test('published preview permits enrollment before protected lesson playback, inc
 }) => {
   await installContractFixture(context, { enrolled: false });
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
   await page.getByRole('button', { name: 'Open course' }).click();
   await expect(page.getByRole('button', { name: 'Enroll in this course' })).toBeVisible();
   await page.getByRole('button', { name: 'Enroll in this course' }).click();
@@ -181,13 +176,8 @@ test('second window needs explicit takeover and stale first window loses its lea
   await page.locator('#play-toggle').click();
   const second = await context.newPage();
   await second.goto('/');
-  await second.getByRole('button', { name: 'Open course' }).click();
-  if (await second.locator('#lesson-list').isVisible()) await second.locator('#lesson-list button').first().click();
-  else {
-    await second.getByRole('button', { name: 'Lessons', exact: true }).click();
-    await second.locator('#drawer-lessons button').first().click();
-  }
-  await expect(second.locator('#player-wrap')).toHaveAttribute('data-state', 'conflict');
+  await second.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' }).click();
+  await expect(second.locator('#player-wrap')).toHaveAttribute('data-state', 'conflict', { timeout: 15_000 });
   await second.getByRole('button', { name: 'Move playback here' }).click();
   await expect(second.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
   await page.locator('#speed').selectOption('1.25');

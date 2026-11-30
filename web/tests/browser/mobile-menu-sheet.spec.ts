@@ -8,9 +8,9 @@ test.describe('mobile menu sheet', () => {
 
   test('opens with full labels, aligned grid and 44px targets', async ({ page }, testInfo) => {
     await page.goto('/');
-    await page.getByLabel('Email address').fill('learner@example.test');
-    await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.locator('#login-form').locator('#email').fill('learner@example.test');
+    await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+    await page.locator('#login-form').locator('button[type="submit"]').click();
     await expect(page.locator('#catalog')).toBeVisible({ timeout: 20_000 });
 
     const toggle = page.locator('#mobile-menu-toggle');

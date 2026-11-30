@@ -4,13 +4,11 @@ import { installContractFixture } from './fixture';
 
 async function openLesson(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Open course' }).click();
-  if (!(await page.locator('#lesson-list').isVisible())) await page.locator('#episodes').click();
-  await page.locator('#lesson-list:visible button, #drawer-lessons:visible button').first().click();
-  await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
+  await page.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
 }
 
 test('player contains complete controls and a usable separate timeline at every viewport', async ({

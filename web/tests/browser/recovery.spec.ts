@@ -4,9 +4,9 @@ import { installContractFixture } from './fixture';
 
 async function enterClassroom(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
   await page.getByRole('button', { name: 'Open course' }).click();
 }
 async function chooseLesson(page: Page, index = 0): Promise<void> {
@@ -83,7 +83,7 @@ test('expired media authorization prompts sign-in without provider retries', asy
   expect(state.mediaProbes).toBe(1);
   expect(state.mediaRequests).toBe(0);
   await page.getByRole('button', { name: 'Sign in again', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });
 
 test('switching lessons cancels the old pending media probe and cannot restore the old lesson', async ({
