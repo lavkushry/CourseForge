@@ -58,9 +58,9 @@ export function installShell(ctx: AppContext): void {
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <main id="main-content" class="login-page login-page--cinema" tabindex="-1">
       <div class="login-cinema-card">
-        <a class="brand brand--login brand--lockup" href="/" aria-label="CourseForge home">
+        <a class="brand brand--login brand--lockup" href="/">
           <span class="brand-mark" aria-hidden="true">F</span>
-          <span class="brand-wordmark">CourseForge</span>
+          <span class="brand-wordmark">CourseForge<span class="visually-hidden"> home</span></span>
         </a>
         <div class="auth-tabs visually-hidden" role="tablist" aria-label="Sign in or register">
           <button id="auth-tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
