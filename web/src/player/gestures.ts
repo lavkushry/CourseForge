@@ -1,5 +1,14 @@
 import { svgIcon, type IconName } from '../icons';
 
+/** Android Chrome only (no iOS Safari support at all) — a no-op everywhere else, deliberately silent. */
+function haptic(ms: number): void {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    // Some embedders throw on vibrate() instead of returning false; never let a haptic nicety break a gesture.
+  }
+}
+
 /** Vertical drag indicator (brightness/volume), positioned on the side being adjusted. */
 function buildAdjustIndicator(wrap: HTMLElement) {
   const node = document.createElement('div');
@@ -110,6 +119,7 @@ export function mountPlayerGestures(
       longPressTimer = setTimeout(() => {
         if (adjustMode !== 'pending') return; // already became a drag — not a hold
         longPressActive = true;
+        haptic(35);
         video.playbackRate = 2;
         if (!speedBadge) {
           speedBadge = document.createElement('div');
@@ -178,6 +188,7 @@ export function mountPlayerGestures(
       if (dy > 64 && dy > dx * 1.2) {
         event.preventDefault();
         event.stopPropagation();
+        haptic(15);
         actions.openNotes?.();
         lastTapAt = 0;
         return;
@@ -191,6 +202,7 @@ export function mountPlayerGestures(
     if (doubleTap) {
       event.preventDefault();
       event.stopPropagation();
+      haptic(15);
       const delta = x < rect.width / 2 ? -10 : 10;
       actions.seek(Math.max(0, video.currentTime + delta));
       lastTapAt = 0;
