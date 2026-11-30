@@ -378,6 +378,7 @@ export function installShell(ctx: AppContext): void {
           <button id="focus-materials" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open lesson materials">Files</button>
           <button id="focus-transcript" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open transcript">Script</button>
           <button id="focus-quiz" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open quiz">Quiz</button>
+          <button id="focus-tutor" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open AI tutor">Tutor</button>
           <button id="focus-dock-toggle" type="button" class="focus-icon-btn" aria-pressed="false" aria-keyshortcuts="Control+J Meta+J" title="Show or hide study tools (Ctrl+J)" hidden>Study</button>
           <div class="classroom-heading-left">
             <button id="back" class="text-button back-to-courses-btn" aria-label="Return to course catalog">
@@ -693,6 +694,7 @@ export function installShell(ctx: AppContext): void {
         openMaterials: () => document.querySelector<HTMLButtonElement>('#focus-materials')?.click(),
         openTranscript: () => document.querySelector<HTMLButtonElement>('#focus-transcript')?.click(),
         openQuiz: () => document.querySelector<HTMLButtonElement>('#focus-quiz')?.click(),
+        openTutor: () => document.querySelector<HTMLButtonElement>('#focus-tutor')?.click(),
         captureTimestamp: () => document.querySelector<HTMLButtonElement>('#capture')?.click(),
       },
       ctx.pageScope.signal,

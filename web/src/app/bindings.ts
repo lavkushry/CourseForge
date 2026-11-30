@@ -299,7 +299,7 @@ export function installBindings(ctx: AppContext): void {
     on('#mark-complete', () => {
       void ctx.markComplete();
     });
-    type StudyToolTab = 'notes' | 'materials' | 'transcript' | 'quiz';
+    type StudyToolTab = 'notes' | 'materials' | 'transcript' | 'quiz' | 'tutor';
     const syncStudyToolPressed = (tab: StudyToolTab | null, dockOpen: boolean) => {
       document.querySelector('#focus-dock-toggle')?.setAttribute('aria-pressed', String(dockOpen));
       document.querySelector('#focus-notes')?.setAttribute('aria-pressed', String(dockOpen && tab === 'notes'));
@@ -310,8 +310,9 @@ export function installBindings(ctx: AppContext): void {
         .querySelector('#focus-transcript')
         ?.setAttribute('aria-pressed', String(dockOpen && tab === 'transcript'));
       document.querySelector('#focus-quiz')?.setAttribute('aria-pressed', String(dockOpen && tab === 'quiz'));
+      document.querySelector('#focus-tutor')?.setAttribute('aria-pressed', String(dockOpen && tab === 'tutor'));
       // Keep in-player transport openers in sync so the active tool is obvious.
-      for (const tool of ['notes', 'materials', 'transcript', 'quiz'] as const) {
+      for (const tool of ['notes', 'materials', 'transcript', 'quiz', 'tutor'] as const) {
         document
           .querySelector(`.cinema-study-opener[data-tool="${tool}"]`)
           ?.setAttribute('aria-pressed', String(dockOpen && tab === tool));
@@ -381,6 +382,7 @@ export function installBindings(ctx: AppContext): void {
     on('#focus-materials', () => openStudyTab('materials'));
     on('#focus-transcript', () => openStudyTab('transcript'));
     on('#focus-quiz', () => openStudyTab('quiz'));
+    on('#focus-tutor', () => openStudyTab('tutor'));
     on('#capture-pill', () => {
       document.querySelector<HTMLButtonElement>('#capture')?.click();
     });

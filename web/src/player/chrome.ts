@@ -23,6 +23,7 @@ export interface ChromeActions {
   openMaterials?: () => void;
   openTranscript?: () => void;
   openQuiz?: () => void;
+  openTutor?: () => void;
   captureTimestamp?: () => void;
 }
 
@@ -180,7 +181,7 @@ export function mountPlayerChrome(
   const studyOpener = (
     label: string,
     iconName: IconName,
-    tool: 'notes' | 'materials' | 'transcript' | 'quiz' | 'capture',
+    tool: 'notes' | 'materials' | 'transcript' | 'quiz' | 'tutor' | 'capture',
     run: (() => void) | undefined,
     fallbackSelector: string,
   ) => {
@@ -217,12 +218,13 @@ export function mountPlayerChrome(
     '#focus-transcript',
   );
   const quizOpener = studyOpener('Open quiz', 'help', 'quiz', actions.openQuiz, '#focus-quiz');
+  const tutorOpener = studyOpener('Open AI tutor', 'sparkle', 'tutor', actions.openTutor, '#focus-tutor');
   // Desktop keeps study openers in top chrome; phone moves them into the transport row.
   top.append(captureOpener, theater, lock);
   top.classList.add('cinema-top-actions--chrome');
   media.append(top);
   const studyCluster = ui('div', 'cinema-study-cluster');
-  studyCluster.append(notesOpener, filesOpener, transcriptOpener, quizOpener);
+  studyCluster.append(notesOpener, filesOpener, transcriptOpener, quizOpener, tutorOpener);
 
   // A-B Loop Repeat for mastering complex code and engineering demonstrations
   let loopA: number | null = null;
