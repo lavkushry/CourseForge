@@ -527,7 +527,7 @@ export function mountPlayerChrome(
   );
 
   const pip = delegate('Picture in picture', '#pip-toggle', 'pip');
-  pip.classList.add('sr-only-actionable');
+  pip.classList.add('cinema-pip');
   const full = delegate('Toggle fullscreen', '#fullscreen', 'popout');
   full.title = 'Fullscreen';
   full.classList.add('cinema-fullscreen');

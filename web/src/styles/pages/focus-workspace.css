@@ -518,7 +518,8 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
   }
 
   #classroom.focus-workspace media-mute-button,
-  #classroom.focus-workspace .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen) {
+  #classroom.focus-workspace
+    .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen):not(.cinema-pip) {
     display: none !important;
   }
 

@@ -1595,9 +1595,10 @@ html[data-theme='light'] body.home-cinema.home-cinema-scrolled .site-header.lms-
     display: inline-flex !important;
   }
 
-  /* Strip transport noise — play, time, seek, CC, study×4, fullscreen */
+  /* Strip transport noise — play, time, seek, CC, study×4, fullscreen, PiP */
   #classroom media-mute-button,
-  #classroom .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen) {
+  #classroom
+    .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen):not(.cinema-pip) {
     display: none !important;
   }
 

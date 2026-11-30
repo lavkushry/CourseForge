@@ -283,13 +283,6 @@
   transform: scale(1.12) !important;
 }
 
-/* Hide PiP and screen-reader only buttons from control row */
-.player-enhanced .cinema-button.sr-only-actionable,
-.player-enhanced .cinema-button[aria-label='Picture in picture'],
-.player-enhanced .cinema-button[title='Picture in picture'] {
-  display: none !important;
-}
-
 /* Right Controls: Minimalist Outline Icons */
 .player-enhanced .cinema-button {
   display: inline-flex !important;
@@ -313,6 +306,11 @@
 
 .player-enhanced .cinema-button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.player-enhanced .cinema-button:disabled {
+  opacity: 0.38 !important;
+  cursor: not-allowed !important;
 }
 
 .player-enhanced .cinema-button[aria-pressed='true'] {
@@ -764,6 +762,13 @@
 }
 
 @media (max-width: 600px), (pointer: coarse) {
+  /* The visible track stays a thin line (standard scrubber look); the
+     component's actual drag/tap target is its full box height, which this
+     brings up to the project's own declared --touch-min. */
+  .player-enhanced media-time-range,
+  .player-enhanced .cinema-timeline {
+    min-height: var(--touch-min) !important;
+  }
   .player-enhanced .cinema-speed {
     min-width: var(--touch-min);
     min-height: var(--touch-min);
