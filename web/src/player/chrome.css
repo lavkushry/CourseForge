@@ -397,6 +397,56 @@
   visibility: hidden;
 }
 
+/* Scrub thumbnail preview (progressive sources only — see chrome.ts;
+   HLS needs a real sprite/storyboard, flagged as separate follow-up). */
+.player-enhanced .cinema-scrub-preview {
+  position: absolute;
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease;
+}
+.player-enhanced .cinema-scrub-preview.is-visible {
+  opacity: 1;
+}
+.player-enhanced .cinema-scrub-preview canvas {
+  display: block;
+  width: 160px;
+  height: 90px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--elevation-4);
+  background: #000;
+}
+.player-enhanced .cinema-scrub-preview-time {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-scrub-preview {
+    transition: none;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  /* Hover-driven; there's no hover on touch, so don't reserve the space. */
+  .player-enhanced .cinema-scrub-preview {
+    display: none;
+  }
+}
+
 .player-enhanced .cinema-seek-feedback {
   position: absolute;
   top: 50%;

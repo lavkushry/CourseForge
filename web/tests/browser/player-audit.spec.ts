@@ -45,7 +45,7 @@ for (const bp of BREAKPOINTS) {
 
     // Time-to-first-frame: wait for the video element to report decoded frames.
     await expect
-      .poll(() => page.locator('video').evaluate(v => v.getVideoPlaybackQuality().totalVideoFrames), {
+      .poll(() => page.locator('#lesson-video').evaluate(v => v.getVideoPlaybackQuality().totalVideoFrames), {
         timeout: 10_000,
       })
       .toBeGreaterThan(0);
@@ -56,7 +56,7 @@ for (const bp of BREAKPOINTS) {
     // Interaction latency: play tap -> playing state.
     const playStart = Date.now();
     await page.getByRole('button', { name: 'Play lesson' }).click();
-    await expect.poll(() => page.locator('video').evaluate(v => !v.paused)).toBe(true);
+    await expect.poll(() => page.locator('#lesson-video').evaluate(v => !v.paused)).toBe(true);
     const playLatencyMs = Date.now() - playStart;
 
     await page.waitForTimeout(400);
