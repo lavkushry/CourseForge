@@ -278,11 +278,18 @@ html[data-theme='light'] {
   --glass-border: rgba(255, 255, 255, calc(0.16 * var(--glass-strength)));
   /* Inset top highlight simulating a specular edge; opacity rides --glass-strength. */
   --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.24 * var(--glass-strength)));
-  /* Text/icons drawn directly over a glass surface need this scrim behind them
-     to hold WCAG AA contrast regardless of what's under the glass (video, art). */
-  --glass-scrim: linear-gradient(
+  /* Text/icons drawn directly over a glass surface need a scrim behind them to
+     hold WCAG AA contrast regardless of what's under the glass (video, art).
+     Two directions because a top bar wants to be darkest at the top edge and
+     a bottom transport bar wants to be darkest at the bottom edge. */
+  --glass-scrim-top: linear-gradient(
     to bottom,
     rgba(0, 0, 0, calc(0.32 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 60%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(0, 0, 0, calc(0.5 * var(--glass-strength))),
     rgba(0, 0, 0, 0) 60%
   );
 }
@@ -291,9 +298,14 @@ html[data-theme='light'] {
   --glass-tint-strong: rgba(255, 255, 255, calc(0.72 * var(--glass-strength)));
   --glass-border: rgba(15, 23, 42, calc(0.1 * var(--glass-strength)));
   --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.6 * var(--glass-strength)));
-  --glass-scrim: linear-gradient(
+  --glass-scrim-top: linear-gradient(
     to bottom,
     rgba(15, 23, 42, calc(0.14 * var(--glass-strength))),
+    rgba(15, 23, 42, 0) 60%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(15, 23, 42, calc(0.22 * var(--glass-strength))),
     rgba(15, 23, 42, 0) 60%
   );
 }

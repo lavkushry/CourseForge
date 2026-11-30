@@ -24,7 +24,7 @@ One dial, `--glass-strength` (0–1), drives four derived tokens:
 | `--glass-tint` / `--glass-tint-strong` | the translucent fill itself (two intensities) |
 | `--glass-border` | 1px hairline edge |
 | `--glass-specular` | an `inset box-shadow` simulating a top highlight |
-| `--glass-scrim` | gradient to put *behind* text/icons drawn on glass over arbitrary content (video, art), so contrast holds regardless of what's under the glass |
+| `--glass-scrim-top` / `--glass-scrim-bottom` | gradients to put *behind* text/icons drawn on glass over arbitrary content (video, art), so contrast holds regardless of what's under the glass — top-anchored for a top bar, bottom-anchored for a bottom transport bar; pick the one matching which edge of the surface should read darkest |
 
 A glass surface is built from these four lines only:
 

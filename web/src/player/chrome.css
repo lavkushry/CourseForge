@@ -4,6 +4,32 @@
   --media-focus-ring-color: #ff987b;
 }
 
+/* Player chrome stays dark glass regardless of the host page's light/dark
+   theme — every OTT player (YouTube, Netflix, Apple TV) keeps transport
+   controls dark since they have to read over arbitrary bright video, not
+   just over the app's own background. Re-pin the glass + text tokens to
+   their dark values here so a light-themed page doesn't flip the player. */
+.player-enhanced {
+  color-scheme: dark;
+  --text: #f5f5f7;
+  --muted: #86868b;
+  --surface: #1c1c1e;
+  --glass-tint: rgba(255, 255, 255, calc(0.07 * var(--glass-strength)));
+  --glass-tint-strong: rgba(255, 255, 255, calc(0.14 * var(--glass-strength)));
+  --glass-border: rgba(255, 255, 255, calc(0.16 * var(--glass-strength)));
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.24 * var(--glass-strength)));
+  --glass-scrim-top: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, calc(0.32 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 60%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(0, 0, 0, calc(0.5 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 60%
+  );
+}
+
 .player-enhanced media-controller::part(centered-layer) {
   z-index: 3;
 }
@@ -21,13 +47,14 @@
   height: 48px !important;
   min-height: 48px !important;
   padding: 0 max(12px, var(--safe-right)) max(8px, var(--safe-bottom)) max(12px, var(--safe-left)) !important;
-  /* Deeper scrim so transport stays readable on bright lesson slides */
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.42) 55%,
-    transparent 100%
-  ) !important;
+  /* Glass transport bar: --glass-scrim keeps text legible over bright lesson
+     slides (deeper near the bar, fading up), --glass-tint is the material
+     fill underneath it. Both collapse to a solid fallback automatically
+     under prefers-reduced-transparency/contrast (see tokens.css). */
+  background: var(--glass-scrim-bottom), var(--glass-tint) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-top: 1px solid var(--glass-border) !important;
   box-sizing: border-box !important;
   gap: 4px !important;
 }
@@ -304,11 +331,16 @@
   justify-content: flex-end !important;
   width: 100% !important;
   padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left)) !important;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 100%) !important;
+  background: var(--glass-scrim-top) !important;
   gap: 4px !important;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease !important;
+  transition: opacity var(--motion-med) ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-top-actions {
+    transition: none !important;
+  }
 }
 
 /* Reveal study/transport chrome only while Media Chrome reports user activity —
@@ -382,6 +414,18 @@
     padding: 0 8px 6px !important;
     gap: 2px !important;
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    /* The transport row doesn't reflow onto a second line at this width (7+
+       icons, 44px each, won't fit next to the timeline) — this fade is the
+       visible cue that there's more to reach by scrolling right, instead of
+       the controls just silently clipping at the viewport edge. */
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
+  }
+  .player-enhanced .cinema-button,
+  .player-enhanced media-captions-button {
+    scroll-snap-align: end;
   }
   .player-enhanced media-play-button,
   .player-enhanced media-mute-button,
@@ -582,24 +626,29 @@
   right: 14px;
   width: 310px;
   max-width: calc(100% - 28px);
-  background: rgba(13, 16, 23, 0.96);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 14px 16px;
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-5);
   box-shadow:
-    0 16px 40px -8px rgba(0, 0, 0, 0.8),
-    0 0 1px 1px rgba(255, 255, 255, 0.08);
-  z-index: 100;
+    var(--elevation-4),
+    var(--glass-specular);
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   pointer-events: auto;
-  color: #f1f5f9;
+  color: var(--text);
   box-sizing: border-box;
-  animation: cinemaPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cinemaPopoverIn var(--motion-med) var(--spring-ios);
   transform-origin: bottom right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-settings-popover {
+    animation: none;
+  }
 }
 
 .cinema-settings-popover[hidden] {
@@ -657,10 +706,10 @@
 }
 
 .cinema-settings-popover .popover-chip.active {
-  background: #ff6b4a;
-  border-color: #ff6b4a;
+  background: var(--coral);
+  border-color: var(--coral);
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(255, 107, 74, 0.45);
+  box-shadow: 0 0 12px var(--accent-glow);
 }
 
 .cinema-settings-popover .popover-switch-row {
@@ -692,7 +741,7 @@
 }
 
 .cinema-settings-popover .ios-switch.is-on {
-  background: #ff6b4a;
+  background: var(--coral);
 }
 
 .cinema-settings-popover .ios-switch-thumb {
@@ -711,7 +760,7 @@
 
 .cinema-settings-btn.is-active {
   background: rgba(255, 255, 255, 0.2);
-  color: #ff6b4a;
+  color: var(--coral);
 }
 
 @media (max-width: 600px), (pointer: coarse) {
