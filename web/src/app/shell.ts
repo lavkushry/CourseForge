@@ -374,6 +374,7 @@ export function installShell(ctx: AppContext): void {
       <section id="classroom" class="classroom focus-workspace drawer-collapsed dock-collapsed" hidden>
         <div class="classroom-heading">
           <button id="focus-curriculum" type="button" class="focus-icon-btn" aria-pressed="false" aria-keyshortcuts="Control+B Meta+B" title="Show or hide the curriculum (Ctrl+B)">Lessons</button>
+          <button id="focus-brief" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open lesson overview">Brief</button>
           <button id="focus-notes" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open notes">Notes</button>
           <button id="focus-materials" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open lesson materials">Files</button>
           <button id="focus-transcript" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open transcript">Script</button>
@@ -694,6 +695,7 @@ export function installShell(ctx: AppContext): void {
         openMaterials: () => document.querySelector<HTMLButtonElement>('#focus-materials')?.click(),
         openTranscript: () => document.querySelector<HTMLButtonElement>('#focus-transcript')?.click(),
         openQuiz: () => document.querySelector<HTMLButtonElement>('#focus-quiz')?.click(),
+        openBrief: () => document.querySelector<HTMLButtonElement>('#focus-brief')?.click(),
         openTutor: () => document.querySelector<HTMLButtonElement>('#focus-tutor')?.click(),
         captureTimestamp: () => document.querySelector<HTMLButtonElement>('#capture')?.click(),
       },
