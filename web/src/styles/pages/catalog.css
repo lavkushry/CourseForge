@@ -818,6 +818,23 @@
   display: none;
 }
 
+/* #catalog-heading stays in the a11y tree (unlike .section-heading above,
+   whose display:none would also remove it) so #catalog's own
+   aria-labelledby and screen readers still get a real page heading on
+   Home — the hero's own title is an <h2>, not a page-level heading.
+   Same technique as .visually-hidden (base.css), applied conditionally. */
+#catalog.is-home > #catalog-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 #catalog.is-home {
   margin-top: 0;
 }

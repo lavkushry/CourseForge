@@ -503,7 +503,7 @@
     gap: var(--space-5);
   }
 
-  .section-heading h1 {
+  #catalog-heading {
     font-size: 1.95rem;
     max-width: 310px;
   }
