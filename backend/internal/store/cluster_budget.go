@@ -10,19 +10,19 @@ const ClusterConnCeiling int32 = 120
 // ClusterLayout describes replica × MaxConns across capacity domains.
 // Use with PoolConfigFor defaults or CF_DB_MAX_CONNS overrides before adding replicas.
 type ClusterLayout struct {
-	APIReplicas      int
-	APIMaxConns      int32
-	MediaReplicas    int
-	MediaMaxConns    int32
-	WorkerAI         int // process count
-	WorkerAIMaxConns int32
-	WorkerLab        int
-	WorkerLabMaxConns int32
-	WorkerExport     int
+	APIReplicas          int
+	APIMaxConns          int32
+	MediaReplicas        int
+	MediaMaxConns        int32
+	WorkerAI             int // process count
+	WorkerAIMaxConns     int32
+	WorkerLab            int
+	WorkerLabMaxConns    int32
+	WorkerExport         int
 	WorkerExportMaxConns int32
-	EncodeWorkers    int
-	EncodeMaxConns   int32
-	OperationalConns int32 // migrations, admin, ad-hoc
+	EncodeWorkers        int
+	EncodeMaxConns       int32
+	OperationalConns     int32 // migrations, admin, ad-hoc
 }
 
 // DefaultExperimentLayout mirrors docs/GO_TYPESCRIPT_CAPACITY.md arithmetic:

@@ -113,16 +113,16 @@ type DailyPlanItemRow struct {
 }
 
 type WeeklyPlanRow struct {
-	ID                  string          `json:"id"`
-	UserID              string          `json:"user_id"`
-	WeekStart           string          `json:"week_start"` // Monday YYYY-MM-DD
-	Timezone            string          `json:"timezone"`
-	LegacyTZOffset      *int            `json:"legacy_tz_offset_minutes,omitempty"`
-	WeekdayMinutes      []int           `json:"weekday_minutes"`
-	Forecast            json.RawMessage `json:"forecast"`
-	UnscheduledReviews  int64           `json:"unscheduled_reviews"`
-	PathID              string          `json:"path_id,omitempty"`
-	PathCourseID        string          `json:"path_course_id,omitempty"`
+	ID                 string          `json:"id"`
+	UserID             string          `json:"user_id"`
+	WeekStart          string          `json:"week_start"` // Monday YYYY-MM-DD
+	Timezone           string          `json:"timezone"`
+	LegacyTZOffset     *int            `json:"legacy_tz_offset_minutes,omitempty"`
+	WeekdayMinutes     []int           `json:"weekday_minutes"`
+	Forecast           json.RawMessage `json:"forecast"`
+	UnscheduledReviews int64           `json:"unscheduled_reviews"`
+	PathID             string          `json:"path_id,omitempty"`
+	PathCourseID       string          `json:"path_course_id,omitempty"`
 }
 
 type FocusSessionRow struct {
@@ -466,16 +466,16 @@ func validateWeekdayMinutes(v []int) error {
 	if len(v) != 7 {
 		return fmt.Errorf("need 7 weekday_minutes")
 	}
-	any := false
+	hasBudget := false
 	for _, n := range v {
 		if n != 0 && (n < 15 || n > 180) {
 			return fmt.Errorf("invalid minute slot %d", n)
 		}
 		if n > 0 {
-			any = true
+			hasBudget = true
 		}
 	}
-	if !any {
+	if !hasBudget {
 		return fmt.Errorf("at least one weekday budget must be >0")
 	}
 	return nil

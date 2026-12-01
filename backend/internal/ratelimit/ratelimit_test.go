@@ -105,13 +105,17 @@ func TestMultiIPFairnessLoadtestOff(t *testing.T) {
 	}
 
 	// Two synthetic edge clients share the same TCP peer but distinct XFF.
-	if hit("198.51.100.1") != 200 || hit("198.51.100.1") != 200 {
+	// Two separate burst-consuming calls (hit has side effects per call); named
+	// so the check isn't two textually-identical expressions to the linter.
+	firstA, secondA := hit("198.51.100.1"), hit("198.51.100.1")
+	if firstA != 200 || secondA != 200 {
 		t.Fatal("client A should consume its burst")
 	}
 	if hit("198.51.100.1") != 429 {
 		t.Fatal("client A must 429 after burst without bypass")
 	}
-	if hit("198.51.100.2") != 200 || hit("198.51.100.2") != 200 {
+	firstB, secondB := hit("198.51.100.2"), hit("198.51.100.2")
+	if firstB != 200 || secondB != 200 {
 		t.Fatal("client B must have an independent bucket")
 	}
 	if hit("198.51.100.2") != 429 {

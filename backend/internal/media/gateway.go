@@ -190,12 +190,8 @@ func (g *Gateway) valid(raw string) bool {
 			h == "spee.ch")
 }
 
-// authFailure maps an AuthorizeMedia error. A lost lease with intact access is
-// 409 playback_conflict (reclaimable); a real denial stays 403.
-func authFailure(w http.ResponseWriter, err error) {
-	authFailureCtx(context.Background(), w, err)
-}
-
+// authFailureCtx maps an AuthorizeMedia error. A lost lease with intact access
+// is 409 playback_conflict (reclaimable); a real denial stays 403.
 func authFailureCtx(ctx context.Context, w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, playback.ErrConflict):

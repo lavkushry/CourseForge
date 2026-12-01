@@ -99,7 +99,7 @@ func main() {
 	if err != nil {
 		fatal("enroll", err)
 	}
-	io.Copy(io.Discard, res.Body)
+	_, _ = io.Copy(io.Discard, res.Body)
 	res.Body.Close()
 	if res.StatusCode != 200 && res.StatusCode != 201 {
 		fmt.Fprintf(os.Stderr, "enroll status %d (continuing if already enrolled)\n", res.StatusCode)

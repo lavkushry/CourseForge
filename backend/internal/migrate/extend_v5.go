@@ -28,14 +28,14 @@ type ReviewSessionAttemptRow struct {
 }
 
 type LearningPathRow struct {
-	ID               string          `json:"id"`
-	UserID           string          `json:"user_id"`
-	Goal             string          `json:"goal"`
-	CourseIDs        []string        `json:"course_ids"`
-	Definition       json.RawMessage `json:"definition"`
-	Provenance       string          `json:"provenance"` // manual|generated|legacy_import
-	SourceFingerprint string         `json:"source_fingerprint"`
-	CreatedAt        string          `json:"created_at,omitempty"`
+	ID                string          `json:"id"`
+	UserID            string          `json:"user_id"`
+	Goal              string          `json:"goal"`
+	CourseIDs         []string        `json:"course_ids"`
+	Definition        json.RawMessage `json:"definition"`
+	Provenance        string          `json:"provenance"` // manual|generated|legacy_import
+	SourceFingerprint string          `json:"source_fingerprint"`
+	CreatedAt         string          `json:"created_at,omitempty"`
 }
 
 type LearningPathCompletionRow struct {
@@ -46,13 +46,13 @@ type LearningPathCompletionRow struct {
 }
 
 type TopicAssessmentRow struct {
-	ID               string          `json:"id"`
-	UserID           string          `json:"user_id"`
-	PathID           string          `json:"path_id"`
-	StepID           string          `json:"step_id"`
-	SourceFingerprint string         `json:"source_fingerprint"`
-	Content          json.RawMessage `json:"content"`
-	Provenance       string          `json:"provenance"`
+	ID                string          `json:"id"`
+	UserID            string          `json:"user_id"`
+	PathID            string          `json:"path_id"`
+	StepID            string          `json:"step_id"`
+	SourceFingerprint string          `json:"source_fingerprint"`
+	Content           json.RawMessage `json:"content"`
+	Provenance        string          `json:"provenance"`
 }
 
 type TopicAssessmentAttemptRow struct {
