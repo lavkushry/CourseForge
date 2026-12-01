@@ -88,6 +88,12 @@ node_modules
 !docs/images/
 !docs/images/*.png
 
+# Tiny synthetic Go test fixtures (narrow exception to *.sqlite3/*.png/*.mp4
+# above) — needed for backend/internal/migrate tests to run in CI.
+!backend/internal/migrate/testdata/
+!backend/internal/migrate/testdata/**
+!backend/internal/migrate/testdata/synthetic_core.sqlite3
+
 # Local course-data dumps and session artifacts (never commit)
 /*_raw.json
 /COMPANION_MATERIALS_AUDIT.json
