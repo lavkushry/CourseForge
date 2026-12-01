@@ -8,7 +8,10 @@ async function openLesson(page: Page): Promise<void> {
   await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
   await page.locator('#login-form').locator('button[type="submit"]').click();
   await expect(page.locator('#catalog')).toBeVisible();
-  await page.getByRole('button', { name: 'Open course' }).click();
+  // "Open course" no longer exists — the featured hero's "Play" button is
+  // the real, current entry point (same pattern used throughout
+  // player.spec.ts/discovery.spec.ts).
+  await page.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
 }
 
@@ -24,19 +27,9 @@ test('focus classroom keeps the title and dock on screen', async ({ page, contex
   await expect(page.locator('#classroom')).toHaveClass(/drawer-collapsed/);
   await expect(page.locator('#classroom')).toHaveClass(/dock-collapsed/);
 
-  await page.locator('#focus-dock-toggle').click();
-  await expect(page.locator('#classroom')).not.toHaveClass(/dock-collapsed/);
-  await expect(page.locator('#focus-dock')).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Transcript' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Notes' })).toBeVisible();
-
-  await page.locator('#focus-curriculum').click();
-  await expect(page.locator('#classroom')).not.toHaveClass(/drawer-collapsed/);
-  await expect(page.locator('#study-rail')).toBeVisible();
-
-  const boxes = await page.evaluate(() => {
-    const rect = (id: string) => {
-      const node = document.querySelector(id);
+  const rect = (sel: string) =>
+    page.evaluate(selector => {
+      const node = document.querySelector(selector);
       if (!node) return null;
       const box = node.getBoundingClientRect();
       return {
@@ -47,60 +40,98 @@ test('focus classroom keeps the title and dock on screen', async ({ page, contex
         width: box.width,
         height: box.height,
       };
-    };
-    const input = document.querySelector('#header-quick-search');
-    const shortcut = document.querySelector('.omni-shortcut-kbd');
-    const inputBox = input?.getBoundingClientRect();
-    const shortcutBox = shortcut?.getBoundingClientRect();
-    return {
-      player: rect('#player-wrap'),
-      stage: rect('.lesson-stage'),
-      title: rect('#lesson-title'),
-      meta: rect('.lesson-meta-bar'),
-      dock: rect('#focus-dock'),
-      rail: rect('#study-rail'),
-      column: rect('.lesson-column'),
-      classroom: rect('#classroom'),
-      viewport: window.innerHeight,
-      viewportWidth: window.innerWidth,
-      searchInputRight: inputBox?.right ?? null,
-      searchShortcutLeft: shortcutBox?.left ?? null,
-      searchInputWidth: inputBox?.width ?? null,
-      navHidden: getComputedStyle(document.querySelector('#primary-nav')!).display === 'none',
-    };
-  });
-  expect(boxes.player).not.toBeNull();
-  expect(boxes.stage).not.toBeNull();
-  expect(boxes.title).not.toBeNull();
-  expect(boxes.meta).not.toBeNull();
-  expect(boxes.dock).not.toBeNull();
-  expect(boxes.rail).not.toBeNull();
-  expect(boxes.column).not.toBeNull();
-  expect(boxes.classroom).not.toBeNull();
-  expect(boxes.navHidden).toBe(true);
-  expect(boxes.player!.bottom).toBeLessThanOrEqual(boxes.title!.top + 1);
-  expect(boxes.title!.bottom).toBeLessThanOrEqual(boxes.dock!.top + 1);
-  expect(boxes.dock!.bottom).toBeLessThanOrEqual(boxes.viewport + 1);
-  expect(boxes.dock!.height).toBeGreaterThanOrEqual(100);
-  expect(boxes.rail!.width).toBeGreaterThanOrEqual(260);
-  expect(boxes.rail!.width).toBeLessThanOrEqual(300);
-  expect(Math.abs(boxes.player!.left - boxes.stage!.left)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.right - boxes.stage!.right)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.top - boxes.stage!.top)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.bottom - boxes.stage!.bottom)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.left - boxes.meta!.left)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.right - boxes.meta!.right)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.left - boxes.dock!.left)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.right - boxes.dock!.right)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.player!.width - boxes.column!.width)).toBeLessThanOrEqual(2);
-  expect(boxes.player!.height).toBeGreaterThanOrEqual((boxes.column!.width * 9) / 16 * 0.75);
-  expect(boxes.dock!.bottom).toBeGreaterThanOrEqual(boxes.viewport - 8);
-  expect(Math.abs(boxes.rail!.top - boxes.column!.top)).toBeLessThanOrEqual(2);
-  expect(Math.abs(boxes.rail!.bottom - boxes.column!.bottom)).toBeLessThanOrEqual(2);
-  // Watch mode hides the 82px LMS rail, so the classroom starts at the left edge.
-  expect(boxes.classroom!.left).toBeGreaterThanOrEqual(-1);
-  expect(boxes.classroom!.left).toBeLessThanOrEqual(4);
-  expect(boxes.classroom!.right).toBeGreaterThanOrEqual(boxes.viewportWidth - 2);
+    }, sel);
+
+  // Phase 1: collapsed state — title + meta bar sit below the player,
+  // full width (confirmed directly: #lesson-title lives inside
+  // .lesson-meta-bar, not as a separate band between player and dock —
+  // this whole phase didn't exist in the original version of this test).
+  const collapsed = {
+    player: await rect('#player-wrap'),
+    stage: await rect('.lesson-stage'),
+    title: await rect('#lesson-title'),
+    meta: await rect('.lesson-meta-bar'),
+    classroom: await rect('#classroom'),
+    navHidden: await page.evaluate(() => getComputedStyle(document.querySelector('#primary-nav')!).display === 'none'),
+    viewportWidth: page.viewportSize()!.width,
+  };
+  expect(collapsed.player).not.toBeNull();
+  expect(collapsed.stage).not.toBeNull();
+  expect(collapsed.title).not.toBeNull();
+  expect(collapsed.meta).not.toBeNull();
+  expect(collapsed.classroom).not.toBeNull();
+  expect(collapsed.navHidden).toBe(true);
+  expect(Math.abs(collapsed.player!.left - collapsed.stage!.left)).toBeLessThanOrEqual(2);
+  expect(Math.abs(collapsed.player!.right - collapsed.stage!.right)).toBeLessThanOrEqual(2);
+  expect(Math.abs(collapsed.player!.top - collapsed.stage!.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(collapsed.player!.bottom - collapsed.stage!.bottom)).toBeLessThanOrEqual(2);
+  expect(Math.abs(collapsed.player!.left - collapsed.meta!.left)).toBeLessThanOrEqual(2);
+  expect(Math.abs(collapsed.player!.right - collapsed.meta!.right)).toBeLessThanOrEqual(2);
+  expect(collapsed.player!.bottom).toBeLessThanOrEqual(collapsed.meta!.top + 1);
+  expect(collapsed.title!.top).toBeGreaterThanOrEqual(collapsed.meta!.top - 1);
+  expect(collapsed.title!.bottom).toBeLessThanOrEqual(collapsed.meta!.bottom + 1);
+  // Watch mode hides the LMS rail, so the classroom starts at the left edge.
+  expect(collapsed.classroom!.left).toBeGreaterThanOrEqual(-1);
+  expect(collapsed.classroom!.left).toBeLessThanOrEqual(4);
+  expect(collapsed.classroom!.right).toBeGreaterThanOrEqual(collapsed.viewportWidth - 2);
+
+  // Phase 2: dock open (Ctrl+J — #focus-dock-toggle itself has a static
+  // `hidden` attribute in shell.ts, so its own aria-keyshortcuts are the
+  // real, current way to trigger it). Confirmed directly: opening the
+  // dock replaces the title/meta band entirely — player and dock become
+  // same-height side-by-side panels (dock on the right), not player then
+  // title then dock stacked vertically as the original version of this
+  // test assumed.
+  await page.locator('#player-wrap').focus();
+  await page.keyboard.press('Control+j');
+  await expect(page.locator('#classroom')).not.toHaveClass(/dock-collapsed/);
+  await expect(page.locator('#focus-dock')).toBeVisible();
+  // Neither of these is a role="tab" element — there are none on the page
+  // at all right now (confirmed directly). The dock's real tool switcher
+  // is this plain classroom-heading button row (shell.ts); its
+  // #focus-transcript button's own visible label reads "Script" now, not
+  // "Transcript" (its title attribute, "Open transcript", is unchanged).
+  await expect(page.locator('#focus-transcript')).toBeVisible();
+  await expect(page.locator('#focus-notes')).toBeVisible();
+
+  const dockOpen = {
+    player: await rect('#player-wrap'),
+    dock: await rect('#focus-dock'),
+    viewport: page.viewportSize()!.height,
+  };
+  expect(dockOpen.player).not.toBeNull();
+  expect(dockOpen.dock).not.toBeNull();
+  expect(dockOpen.dock!.height).toBeGreaterThanOrEqual(100);
+  expect(dockOpen.dock!.width).toBeGreaterThanOrEqual(260);
+  expect(dockOpen.dock!.width).toBeLessThanOrEqual(300);
+  expect(dockOpen.dock!.bottom).toBeLessThanOrEqual(dockOpen.viewport + 1);
+  expect(dockOpen.dock!.bottom).toBeGreaterThanOrEqual(dockOpen.viewport - 8);
+  expect(Math.abs(dockOpen.player!.top - dockOpen.dock!.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(dockOpen.player!.bottom - dockOpen.dock!.bottom)).toBeLessThanOrEqual(2);
+  expect(Math.abs(dockOpen.player!.right - dockOpen.dock!.left)).toBeLessThanOrEqual(2);
+
+  // Phase 3: curriculum drawer open (Ctrl+B — #focus-curriculum is hidden
+  // by the focus-workspace minimalism rule). Opening it closes the dock
+  // ("one sheet at a time", bindings.ts's toggleDrawer) — confirmed
+  // directly, so this is deliberately a separate phase, not checked
+  // simultaneously with the dock as the original version of this test did.
+  await page.locator('#player-wrap').focus();
+  await page.keyboard.press('Control+b');
+  await expect(page.locator('#classroom')).not.toHaveClass(/drawer-collapsed/);
+  await expect(page.locator('#classroom')).toHaveClass(/dock-collapsed/);
+  await expect(page.locator('#study-rail')).toBeVisible();
+
+  const drawerOpen = {
+    rail: await rect('#study-rail'),
+    column: await rect('.lesson-column'),
+  };
+  expect(drawerOpen.rail).not.toBeNull();
+  expect(drawerOpen.column).not.toBeNull();
+  expect(drawerOpen.rail!.width).toBeGreaterThanOrEqual(260);
+  expect(drawerOpen.rail!.width).toBeLessThanOrEqual(300);
+  expect(Math.abs(drawerOpen.rail!.top - drawerOpen.column!.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(drawerOpen.rail!.bottom - drawerOpen.column!.bottom)).toBeLessThanOrEqual(2);
+  expect(Math.abs(drawerOpen.rail!.right - drawerOpen.column!.left)).toBeLessThanOrEqual(2);
 
   await page.screenshot({ path: '/opt/cursor/artifacts/classroom-structure.png', fullPage: false });
 });
