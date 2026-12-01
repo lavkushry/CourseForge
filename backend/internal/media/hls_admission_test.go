@@ -108,6 +108,9 @@ func TestHLSSharesMaxTransfersBusyShed(t *testing.T) {
 	if res.Header.Get(MediaStatusHeader) != "busy" {
 		t.Fatalf("expected busy header, got %q", res.Header.Get(MediaStatusHeader))
 	}
+	if res.Header.Get("Retry-After") != BusyRetryAfter {
+		t.Fatalf("Retry-After=%q want %q", res.Header.Get("Retry-After"), BusyRetryAfter)
+	}
 	if g.BusySheds() < 1 {
 		t.Fatalf("busy sheds=%d", g.BusySheds())
 	}

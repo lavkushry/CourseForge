@@ -57,12 +57,13 @@ describe('player lifecycle and watch accounting', () => {
     const { controller, video, server } = setup();
     await controller.open(lesson);
     await controller.requestPlay();
-    video.value.position = 10;
-    await vi.advanceTimersByTimeAsync(10_000);
+    // Fake clock.random()=0.5 → heartbeatDelayMs = 4500 (4–5s under LeaseHoldTTL).
+    video.value.position = 4.5;
+    await vi.advanceTimersByTimeAsync(4_500);
     const calls = vi.mocked(server.pulse).mock.calls;
     expect(calls).toHaveLength(2);
     expect(calls[0]?.[1]).toMatchObject({ kind: 'playing', sequence: 1, elapsed_seconds: 0 });
-    expect(calls[1]?.[1]).toMatchObject({ kind: 'heartbeat', sequence: 2, elapsed_seconds: 10 });
+    expect(calls[1]?.[1]).toMatchObject({ kind: 'heartbeat', sequence: 2, elapsed_seconds: 4.5 });
     await controller.close();
   });
 

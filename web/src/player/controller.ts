@@ -12,6 +12,7 @@ import { browserClock } from './clock';
 import type { Clock, Timer } from './clock';
 import { ProgressDelivery } from './delivery';
 import type { DeliveryStatus } from './delivery';
+import { heartbeatDelayMs } from './heartbeat';
 import { EndNavigation } from './navigation';
 import { SessionOwnership } from './ownership';
 import { PlayerRecovery } from './recovery';
@@ -505,7 +506,7 @@ export class PlayerController {
         this.fire(current, 'heartbeat');
         this.schedulePulse(current);
       },
-      9000 + this.clock.random() * 2000,
+      heartbeatDelayMs(() => this.clock.random()),
     );
   }
 
