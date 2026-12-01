@@ -4,9 +4,9 @@ import { installLearningFixture } from './learning-fixture';
 import type { Page } from '@playwright/test';
 async function open(page: Page) {
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('synthetic-password');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('synthetic-password');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
   await page.getByRole('button', { name: 'Open course' }).click();
   if (await page.locator('#lesson-list').isVisible()) await page.locator('#lesson-list button').first().click();
   else {

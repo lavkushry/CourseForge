@@ -1,0 +1,35 @@
+{
+  "version": "2026-11-16",
+  "status": "proposed_offered_workload_not_measured_10k",
+  "product_keepalive": {
+    "min_ms": 4000,
+    "max_ms": 5000,
+    "jitter": true,
+    "source": "web/src/player/heartbeat.ts",
+    "go_mirror": "playback.RecommendedClientPulseMax"
+  },
+  "lease_hold_ttl_s": 40,
+  "profiles": {
+    "mixed_learner_load": {
+      "viewing_sessions": 8000,
+      "pulse_period_s": 5,
+      "browsing_sessions": 2000,
+      "browse_action_period_s": 5,
+      "lesson_starts_per_s": 20,
+      "note_progress_writes_per_s": 10
+    },
+    "all_viewing_load": {
+      "viewing_sessions": 10000,
+      "pulse_period_s": 5,
+      "starts_per_s": 20,
+      "seeks_per_s": 20,
+      "pause_resume_per_s": 10
+    }
+  },
+  "design_pulse_post_per_s": {
+    "all_viewing_periodic": 2000,
+    "mixed_viewing_periodic": 1600,
+    "note": "10k/5s and 8k/5s arithmetic only; not a measured capacity verdict"
+  },
+  "supersedes": "pulse_period_s=10 fixtures prior to 2026-11-16"
+}

@@ -22,10 +22,6 @@ body:has(#classroom.focus-workspace:not([hidden])) .site-header.lms-top-header {
   body:has(#classroom.focus-workspace:not([hidden])) .site-header.lms-top-header {
     display: none !important;
   }
-
-  body:has(#classroom.focus-workspace:not([hidden])) .app-layout-shell {
-    height: 100dvh !important;
-  }
 }
 
 body:has(#classroom.focus-workspace:not([hidden])) .app-layout-shell {
@@ -35,6 +31,19 @@ body:has(#classroom.focus-workspace:not([hidden])) .app-layout-shell {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* The bottom dock (#primary-nav.lms-left-rail, see lms-shell.css) is
+   position: fixed, so flex sizing above has no idea it exists — it only
+   disappears at <=768px (phone "watch mode" hides it) and at >=1025px
+   (desktop watch mode hides it too, see below). In between, it stays
+   docked and fixed on top of content with nothing reserving its height,
+   which let it cover the lesson-complete/next-lesson action pills. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  body:has(#classroom.focus-workspace:not([hidden])) .app-layout-shell {
+    padding-bottom: calc(64px + var(--safe-bottom));
+    overflow: auto;
+  }
 }
 
 body:has(#classroom.focus-workspace:not([hidden])) .workspace {
@@ -50,13 +59,20 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
   padding: 0;
 }
 
-/* Watch mode: reclaim the fixed LMS icon rail so the player goes edge-to-edge. */
+/* Watch mode: reclaim the fixed LMS icon rail so the player goes edge-to-edge.
+   This is the ONLY breakpoint where the dock is actually hidden (phone's
+   equivalent is the separate ≤768px rule further down), so claiming full
+   height belongs here too — moved from the 901px block above, which claimed
+   100dvh while the dock was still visible and fixed on top of the content
+   (901–1024px: the bottom nav sat over the lesson-complete/next-lesson
+   actions with no space reserved for it). */
 @media (min-width: 1025px) {
   body:has(#classroom.focus-workspace:not([hidden])) #primary-nav.lms-left-rail {
     display: none !important;
   }
 
   body:has(#classroom.focus-workspace:not([hidden])) .app-layout-shell {
+    height: 100dvh !important;
     padding-left: 0 !important;
   }
 
@@ -225,8 +241,10 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
   border-top: 0;
   border-bottom: 0;
   border-left: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  background: #0c0c0e;
+  border-right: 1px solid var(--glass-border);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 .focus-workspace.drawer-collapsed #study-rail {
@@ -279,9 +297,11 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
 .focus-dock {
   width: 100%;
   margin: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: 0;
-  background: #14151d;
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -372,10 +392,12 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid var(--glass-border);
     border-top: 0;
     border-radius: 0;
-    background: #0c0c0e;
+    background: var(--glass-tint-strong);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     box-shadow: none;
     z-index: 4;
   }
@@ -502,7 +524,8 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
   }
 
   #classroom.focus-workspace media-mute-button,
-  #classroom.focus-workspace .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen) {
+  #classroom.focus-workspace
+    .cinema-button:not(.cinema-study-opener):not(.cinema-center-play):not(.cinema-fullscreen):not(.cinema-pip) {
     display: none !important;
   }
 
@@ -688,7 +711,9 @@ body:has(#classroom.focus-workspace:not([hidden])) .workspace {
   overflow: hidden;
   border-radius: 0;
   padding: 8px 0 0;
-  background: #0c0c0e;
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 #classroom.focus-workspace #study-rail .panel-head {

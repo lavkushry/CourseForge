@@ -116,10 +116,7 @@ func (q *Queue) DrainOutboxOnce(ctx context.Context, worker string, deliver func
 			return err
 		}
 	}
-	if err = q.AckOutbox(ctx, e); err != nil {
-		return err
-	}
-	return nil
+	return q.AckOutbox(ctx, e)
 }
 
 // ParkExhaustedOutbox moves attempts-exhausted undelivered rows out of the

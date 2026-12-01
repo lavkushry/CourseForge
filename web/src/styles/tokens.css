@@ -207,3 +207,175 @@ html[data-theme='light'][data-accent='rose'] {
   --lms-accent: #e11d48;
   --lms-accent-glow: rgba(225, 29, 72, 0.28);
 }
+
+/* ==========================================================================
+   OTT + LMS redesign tokens (design/player-ott-lms, Step 1)
+   Additive only — nothing above this point is renamed or removed.
+   See docs/design/tokens.md for the rationale behind each group.
+   ========================================================================== */
+
+/* ── System colour scheme: "system" = no data-theme attribute at all.
+   An explicit html[data-theme="light"|"dark"] (set by a future toggle) always
+   wins; this block only fires in the gap where nothing has been chosen yet. ── */
+@media (prefers-color-scheme: light) {
+  html:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: light;
+    --canvas: #f4f6fb;
+    --surface: #ffffff;
+    --panel: #ffffff;
+    --bg: #f4f6fb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: rgba(15, 23, 42, 0.12);
+    --dark: var(--bg);
+    --lms-canvas: var(--canvas);
+    --lms-surface: var(--surface);
+    --surface-elevated: #ffffff;
+    --surface-hover: #f1f5f9;
+    --accent-soft: rgba(229, 69, 3, 0.12);
+    --accent-border: rgba(229, 69, 3, 0.35);
+    --focus-ring: #9a3412;
+    --lift-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.1);
+    --shadow-xl: 0 24px 60px rgba(15, 23, 42, 0.12);
+  }
+}
+
+/* ── Elevation (unified shadow + surface-tint scale; Material-3-flavoured) ──
+   Use --elevation-N as a single `box-shadow` value; higher N also implies a
+   slightly lighter surface in light mode via --elevation-tint. */
+:root {
+  --shadow-2xl: 0 32px 72px rgba(0, 0, 0, 0.42);
+  --elevation-0: none;
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+  --elevation-5: var(--shadow-2xl);
+  --elevation-tint: rgba(255, 255, 255, 0.03);
+}
+html[data-theme='light'] {
+  --shadow-2xl: 0 32px 72px rgba(15, 23, 42, 0.16);
+  --elevation-tint: rgba(15, 23, 42, 0.02);
+}
+
+/* ── Glass material (iOS 27 "Liquid Glass"–style, strength-adjustable) ──
+   --glass-strength is the single dial: 0 = fully solid/opaque fallback,
+   1 = full effect. Consumers build glass surfaces from these four, e.g.:
+     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+     background: var(--glass-tint);
+     border: 1px solid var(--glass-border);
+     box-shadow: var(--elevation-3), var(--glass-specular);
+   Never hardcode a blur/tint value outside this block. */
+:root {
+  --glass-strength: 1;
+  --glass-blur: calc(20px * var(--glass-strength));
+  --glass-saturate: calc(100% + 80% * var(--glass-strength));
+  --glass-tint: rgba(255, 255, 255, calc(0.07 * var(--glass-strength)));
+  --glass-tint-strong: rgba(255, 255, 255, calc(0.14 * var(--glass-strength)));
+  --glass-border: rgba(255, 255, 255, calc(0.16 * var(--glass-strength)));
+  /* Inset top highlight simulating a specular edge; opacity rides --glass-strength. */
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.24 * var(--glass-strength)));
+  /* Text/icons drawn directly over a glass surface need a scrim behind them to
+     hold WCAG AA contrast regardless of what's under the glass (video, art).
+     Two directions because a top bar wants to be darkest at the top edge and
+     a bottom transport bar wants to be darkest at the bottom edge.
+     Measured against this project's own real control bar (Playwright
+     screenshot + WCAG relative-luminance math, not assumed): white text at
+     the bar's actual height only hit 3.93:1 over a bright red video frame
+     with the previous 0.5-opacity/60%-fade values — below the 4.5:1 AA
+     floor. These stay high-opacity through percent of the bar's own height
+     before fading, so the fade happens into the video *above* the bar
+     rather than inside the text-bearing region. (--glass-text-shadow below
+     is the second, background-independent line of defense.) */
+  --glass-scrim-top: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, calc(0.45 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 80%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(0, 0, 0, calc(0.72 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 92%
+  );
+  /* Belt-and-suspenders: a dark halo on the glyphs themselves, independent
+     of whatever luminance the scrim+video composite actually lands on. */
+  --glass-text-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.85 * var(--glass-strength)));
+}
+html[data-theme='light'] {
+  --glass-tint: rgba(255, 255, 255, calc(0.55 * var(--glass-strength)));
+  --glass-tint-strong: rgba(255, 255, 255, calc(0.72 * var(--glass-strength)));
+  --glass-border: rgba(15, 23, 42, calc(0.1 * var(--glass-strength)));
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.6 * var(--glass-strength)));
+  --glass-scrim-top: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, calc(0.14 * var(--glass-strength))),
+    rgba(15, 23, 42, 0) 60%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(15, 23, 42, calc(0.22 * var(--glass-strength))),
+    rgba(15, 23, 42, 0) 60%
+  );
+}
+/* Reduced-transparency / high-contrast: collapse glass to a solid, opaque
+   surface. Components that build glass purely from the tokens above get
+   this for free — no separate fallback rule needed per-component. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-strength: 0;
+    --glass-blur: 0px;
+    --glass-saturate: 100%;
+    --glass-tint: var(--surface);
+    --glass-tint-strong: var(--surface-elevated);
+    --glass-border: var(--line);
+  }
+}
+html[data-contrast='high'] {
+  --glass-strength: 0;
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-tint: var(--surface);
+  --glass-tint-strong: var(--surface-elevated);
+  --glass-border: var(--line);
+  --line: rgba(255, 255, 255, 0.32);
+  --focus-ring: #ffd60a;
+}
+html[data-theme='light'][data-contrast='high'] {
+  --line: rgba(15, 23, 42, 0.42);
+  --focus-ring: #7c2d12;
+}
+
+/* ── Expressive shape (Material 3 Expressive asks for shape variety, not just
+   one radius everywhere) — additive to the existing --radius-* scale. ── */
+:root {
+  --radius-2xl: 24px;
+  --radius-expressive: 28px; /* large asymmetric-feeling containers: sheets, hero cards */
+}
+
+/* ── Motion: durations + two distinct spring feels. --ease-spring (existing)
+   stays as the general-purpose spring; the two below are for when a surface
+   needs to read as specifically iOS- or Material-flavoured (e.g. a sheet
+   detent snap vs. a Material expressive card entrance). ── */
+:root {
+  --motion-slow: 320ms;
+  --motion-settle: 480ms;
+  --spring-ios: cubic-bezier(0.5, 1.5, 0.5, 1);
+  --spring-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-med: 0ms;
+    --motion-slow: 0ms;
+    --motion-settle: 0ms;
+  }
+}
+
+/* ── z-index: one new layer for Step 3's bottom sheet / side rail, sitting
+   above page overlays but below true modals (dialogs, the episode picker). ── */
+:root {
+  --z-sheet: 400;
+}

@@ -17,6 +17,11 @@ body {
   margin: 0;
   overflow-x: hidden;
   max-width: 100%;
+  /* Explicit background, not left to #app/.app-layout-shell to paint — a
+     flex/height mismatch between them (see focus-workspace.css) can leave a
+     sliver of body showing through, and it should read as "the page", not
+     an unstyled white gap. */
+  background: var(--bg);
 }
 
 /* Shell respects notched devices when viewport-fit=cover is set. */

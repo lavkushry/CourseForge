@@ -23,6 +23,8 @@ export interface ChromeActions {
   openMaterials?: () => void;
   openTranscript?: () => void;
   openQuiz?: () => void;
+  openTutor?: () => void;
+  openBrief?: () => void;
   captureTimestamp?: () => void;
 }
 
@@ -147,6 +149,94 @@ export function mountPlayerChrome(
   }
   updateTimelineSegments();
 
+  // Scrub thumbnail preview on hover. Progressive sources only: a sprite/
+  // storyboard is the right way to do this for HLS, and nothing in this
+  // repo generates one yet (no backend infrastructure for it at all — see
+  // docs/design/player-audit.md). For a progressive source, currentSrc is
+  // the real media URL (no MediaSource blob involved), so a second hidden
+  // <video> can decode an independent frame at the hovered time cheaply
+  // enough for a desktop hover preview.
+  {
+    const previewVideo = document.createElement('video');
+    previewVideo.muted = true;
+    previewVideo.preload = 'none';
+    previewVideo.style.position = 'absolute';
+    previewVideo.style.width = '1px';
+    previewVideo.style.height = '1px';
+    previewVideo.style.opacity = '0';
+    previewVideo.style.pointerEvents = 'none';
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 90;
+    const ctx = canvas.getContext('2d');
+    const previewTime = document.createElement('span');
+    previewTime.className = 'cinema-scrub-preview-time';
+    const preview = document.createElement('div');
+    preview.className = 'cinema-scrub-preview';
+    preview.append(canvas, previewTime);
+    preview.setAttribute('aria-hidden', 'true');
+    wrap.append(previewVideo, preview);
+
+    let seeking = false;
+    let pendingTime: number | null = null;
+    const drawFrame = () => {
+      seeking = false;
+      if (ctx) ctx.drawImage(previewVideo, 0, 0, canvas.width, canvas.height);
+      if (pendingTime !== null) {
+        const t = pendingTime;
+        pendingTime = null;
+        requestSeek(t);
+      }
+    };
+    const requestSeek = (time: number) => {
+      if (seeking) {
+        pendingTime = time;
+        return;
+      }
+      seeking = true;
+      previewVideo.currentTime = time;
+    };
+    previewVideo.addEventListener('seeked', drawFrame, { signal });
+
+    const hoverSupported = () => (actions.getQualityLevels?.() ?? []).length === 0;
+    let loaded = false;
+    const ensureLoaded = () => {
+      if (loaded || !video.currentSrc) return;
+      previewVideo.src = video.currentSrc;
+      previewVideo.load();
+      loaded = true;
+    };
+
+    const onTimelineMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !hoverSupported() || !Number.isFinite(video.duration) || video.duration <= 0)
+        return;
+      ensureLoaded();
+      const rect = timeline.getBoundingClientRect();
+      const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)));
+      const time = fraction * video.duration;
+      preview.style.left = `${Math.round(event.clientX - wrap.getBoundingClientRect().left)}px`;
+      previewTime.textContent = formatTime(time);
+      preview.classList.add('is-visible');
+      requestSeek(time);
+    };
+    timeline.addEventListener('pointermove', onTimelineMove, { signal });
+    timeline.addEventListener(
+      'pointerleave',
+      () => {
+        preview.classList.remove('is-visible');
+      },
+      { signal },
+    );
+    signal.addEventListener(
+      'abort',
+      () => {
+        previewVideo.remove();
+        preview.remove();
+      },
+      { once: true },
+    );
+  }
+
   const ui = (tag: string, className: string, text = '') => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -180,7 +270,7 @@ export function mountPlayerChrome(
   const studyOpener = (
     label: string,
     iconName: IconName,
-    tool: 'notes' | 'materials' | 'transcript' | 'quiz' | 'capture',
+    tool: 'notes' | 'materials' | 'transcript' | 'quiz' | 'tutor' | 'brief' | 'capture',
     run: (() => void) | undefined,
     fallbackSelector: string,
   ) => {
@@ -217,12 +307,14 @@ export function mountPlayerChrome(
     '#focus-transcript',
   );
   const quizOpener = studyOpener('Open quiz', 'help', 'quiz', actions.openQuiz, '#focus-quiz');
+  const tutorOpener = studyOpener('Open AI tutor', 'sparkle', 'tutor', actions.openTutor, '#focus-tutor');
+  const briefOpener = studyOpener('Open lesson overview', 'target', 'brief', actions.openBrief, '#focus-brief');
   // Desktop keeps study openers in top chrome; phone moves them into the transport row.
   top.append(captureOpener, theater, lock);
   top.classList.add('cinema-top-actions--chrome');
   media.append(top);
   const studyCluster = ui('div', 'cinema-study-cluster');
-  studyCluster.append(notesOpener, filesOpener, transcriptOpener, quizOpener);
+  studyCluster.append(briefOpener, notesOpener, filesOpener, transcriptOpener, quizOpener, tutorOpener);
 
   // A-B Loop Repeat for mastering complex code and engineering demonstrations
   let loopA: number | null = null;
@@ -527,7 +619,7 @@ export function mountPlayerChrome(
   );
 
   const pip = delegate('Picture in picture', '#pip-toggle', 'pip');
-  pip.classList.add('sr-only-actionable');
+  pip.classList.add('cinema-pip');
   const full = delegate('Toggle fullscreen', '#fullscreen', 'popout');
   full.title = 'Fullscreen';
   full.classList.add('cinema-fullscreen');

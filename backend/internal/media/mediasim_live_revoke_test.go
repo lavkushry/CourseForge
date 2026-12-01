@@ -37,7 +37,7 @@ func TestGatewayRevokeAgainstLiveMediaSim(t *testing.T) {
 	if err != nil {
 		t.Skipf("mediasim unreachable at %s: %v", base, err)
 	}
-	io.Copy(io.Discard, res.Body)
+	_, _ = io.Copy(io.Discard, res.Body)
 	res.Body.Close()
 	if res.StatusCode != 200 {
 		t.Skipf("mediasim health %s status %d", base, res.StatusCode)

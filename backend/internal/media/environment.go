@@ -241,7 +241,7 @@ func matchLocalEntry(dir, title string) string {
 		}
 		name := entry.Name()
 		lowerName := strings.ToLower(name)
-		if !(strings.HasSuffix(lowerName, ".mp4") || strings.HasSuffix(lowerName, ".mkv") || strings.HasSuffix(lowerName, ".webm")) {
+		if !strings.HasSuffix(lowerName, ".mp4") && !strings.HasSuffix(lowerName, ".mkv") && !strings.HasSuffix(lowerName, ".webm") {
 			continue
 		}
 		stem := strings.TrimSuffix(name, filepath.Ext(name))

@@ -30,9 +30,9 @@ func TestTransferOccupancyAndBusyShed(t *testing.T) {
 	})
 	t.Cleanup(g.Close)
 
-	in, cap := g.TransferOccupancy()
-	if in != 0 || cap != 1 {
-		t.Fatalf("idle occupancy in=%d cap=%d", in, cap)
+	in, capacity := g.TransferOccupancy()
+	if in != 0 || capacity != 1 {
+		t.Fatalf("idle occupancy in=%d cap=%d", in, capacity)
 	}
 
 	server := httptest.NewServer(wrapGateway(g))

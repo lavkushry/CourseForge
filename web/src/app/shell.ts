@@ -58,9 +58,9 @@ export function installShell(ctx: AppContext): void {
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <main id="main-content" class="login-page login-page--cinema" tabindex="-1">
       <div class="login-cinema-card">
-        <a class="brand brand--login brand--lockup" href="/" aria-label="CourseForge home">
+        <a class="brand brand--login brand--lockup" href="/">
           <span class="brand-mark" aria-hidden="true">F</span>
-          <span class="brand-wordmark">CourseForge</span>
+          <span class="brand-wordmark">CourseForge<span class="visually-hidden"> home</span></span>
         </a>
         <div class="auth-tabs visually-hidden" role="tablist" aria-label="Sign in or register">
           <button id="auth-tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
@@ -355,7 +355,8 @@ export function installShell(ctx: AppContext): void {
       <section id="catalog" aria-labelledby="catalog-heading">
         <section id="featured-course" class="featured-course" aria-label="Featured course" hidden></section>
         <section id="continue-section" class="continue-section" aria-labelledby="continue-heading" hidden><div class="row-heading"><h2 id="continue-heading">Continue Watching</h2></div><div id="continue-list" class="continue-row"></div></section>
-        <div class="section-heading"><div><span id="catalog-eyebrow" class="eyebrow">Home</span><h1 id="catalog-heading" tabindex="-1">Home</h1><p id="catalog-description" class="muted">Browse and resume.</p></div><form id="search-form" class="catalog-search" role="search"><label for="course-search">Search courses</label><div><span aria-hidden="true" class="search-icon-slot"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input id="course-search" type="search" maxlength="100" placeholder="Search" autocomplete="off" /></div></form></div>
+        <h1 id="catalog-heading" tabindex="-1">Home</h1>
+        <div class="section-heading"><div><span id="catalog-eyebrow" class="eyebrow">Home</span><p id="catalog-description" class="muted">Browse and resume.</p></div><form id="search-form" class="catalog-search" role="search"><label for="course-search">Search courses</label><div><span aria-hidden="true" class="search-icon-slot"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input id="course-search" type="search" maxlength="100" placeholder="Search" autocomplete="off" /></div></form></div>
         <p id="catalog-results" class="catalog-results" role="status" aria-live="polite"></p>
         <div id="course-list" class="course-grid"></div>
         <button id="load-more" class="button" hidden>More courses</button>
@@ -374,10 +375,12 @@ export function installShell(ctx: AppContext): void {
       <section id="classroom" class="classroom focus-workspace drawer-collapsed dock-collapsed" hidden>
         <div class="classroom-heading">
           <button id="focus-curriculum" type="button" class="focus-icon-btn" aria-pressed="false" aria-keyshortcuts="Control+B Meta+B" title="Show or hide the curriculum (Ctrl+B)">Lessons</button>
+          <button id="focus-brief" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open lesson overview">Brief</button>
           <button id="focus-notes" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open notes">Notes</button>
           <button id="focus-materials" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open lesson materials">Files</button>
           <button id="focus-transcript" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open transcript">Script</button>
           <button id="focus-quiz" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open quiz">Quiz</button>
+          <button id="focus-tutor" type="button" class="focus-icon-btn focus-tool-btn" aria-pressed="false" title="Open AI tutor">Tutor</button>
           <button id="focus-dock-toggle" type="button" class="focus-icon-btn" aria-pressed="false" aria-keyshortcuts="Control+J Meta+J" title="Show or hide study tools (Ctrl+J)" hidden>Study</button>
           <div class="classroom-heading-left">
             <button id="back" class="text-button back-to-courses-btn" aria-label="Return to course catalog">
@@ -693,6 +696,8 @@ export function installShell(ctx: AppContext): void {
         openMaterials: () => document.querySelector<HTMLButtonElement>('#focus-materials')?.click(),
         openTranscript: () => document.querySelector<HTMLButtonElement>('#focus-transcript')?.click(),
         openQuiz: () => document.querySelector<HTMLButtonElement>('#focus-quiz')?.click(),
+        openBrief: () => document.querySelector<HTMLButtonElement>('#focus-brief')?.click(),
+        openTutor: () => document.querySelector<HTMLButtonElement>('#focus-tutor')?.click(),
         captureTimestamp: () => document.querySelector<HTMLButtonElement>('#capture')?.click(),
       },
       ctx.pageScope.signal,

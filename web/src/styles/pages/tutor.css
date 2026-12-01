@@ -177,43 +177,19 @@
   margin-bottom: 10px;
 }
 
-.mode-pill {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #1a1b24;
-  color: var(--muted);
-  font-size: 0.74rem;
-  padding: 5px 10px;
-  border-radius: var(--poster-radius, 6px);
-}
-
-.mode-pill.active {
-  background: var(--accent);
-  color: #18110e;
-  border-color: var(--accent);
-  font-weight: 700;
-}
+/* .mode-pill / .prompt-pill styling used to live here too, but the later,
+   unscoped .mode-pill / .prompt-pill rules further down this same file
+   (under "AI Tutor — full-page view") always win the cascade (same
+   specificity, later source order) regardless of which tutor surface
+   they were each written for — these were dead CSS, never rendered.
+   Removed rather than fixed in place; .rail-tutor-modes / .tutor-prompt-
+   pills (the layout containers, not duplicated) stay. */
 
 .tutor-prompt-pills {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-bottom: var(--space-3);
-}
-
-.prompt-pill {
-  text-align: left;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.02);
-  color: #cfd2dc;
-  font-size: 0.75rem;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.prompt-pill:hover {
-  border-color: var(--accent);
-  color: #fff;
 }
 
 .rail-tutor-form {
@@ -334,26 +310,33 @@
 
 .mode-pill {
   padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #cfd2dc;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: var(--surface-hover);
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--motion-fast) ease;
 }
 
 .mode-pill:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--surface-elevated);
+  color: var(--text);
 }
 
 .mode-pill.active {
   background: var(--accent-soft);
   border-color: var(--accent-border);
-  color: #fff;
+  color: var(--text);
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-pill,
+  .prompt-pill {
+    transition: none;
+  }
 }
 
 .tutor-suggestions-wrap {
@@ -366,7 +349,7 @@
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--muted);
 }
 
 .tutor-suggestions-row {
@@ -377,20 +360,20 @@
 
 .prompt-pill {
   text-align: left;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.02);
-  color: #cfd2dc;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
   font-size: 0.8rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--poster-radius, 6px);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--motion-fast) ease;
 }
 
 .prompt-pill:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: #fff;
+  color: var(--text);
 }
 
 .tutor-ask-card {

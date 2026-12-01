@@ -4,6 +4,39 @@
   --media-focus-ring-color: #ff987b;
 }
 
+/* Player chrome stays dark glass regardless of the host page's light/dark
+   theme — every OTT player (YouTube, Netflix, Apple TV) keeps transport
+   controls dark since they have to read over arbitrary bright video, not
+   just over the app's own background. Re-pin the glass + text tokens to
+   their dark values here so a light-themed page doesn't flip the player. */
+.player-enhanced {
+  color-scheme: dark;
+  --text: #f5f5f7;
+  --muted: #86868b;
+  --surface: #1c1c1e;
+  --glass-tint: rgba(255, 255, 255, calc(0.07 * var(--glass-strength)));
+  --glass-tint-strong: rgba(255, 255, 255, calc(0.14 * var(--glass-strength)));
+  --glass-border: rgba(255, 255, 255, calc(0.16 * var(--glass-strength)));
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, calc(0.24 * var(--glass-strength)));
+  /* Measured against the real control bar (Playwright screenshot + WCAG
+     relative-luminance math): white text at the bar's actual height only
+     hit 3.93:1 over a bright red video frame at the previous 0.5/60%
+     values — below the 4.5:1 AA floor. These stay high-opacity through
+     most of the bar's own height so the fade happens into the video
+     above the bar, not inside the text-bearing region. */
+  --glass-scrim-top: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, calc(0.45 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 80%
+  );
+  --glass-scrim-bottom: linear-gradient(
+    to top,
+    rgba(0, 0, 0, calc(0.72 * var(--glass-strength))),
+    rgba(0, 0, 0, 0) 92%
+  );
+  --glass-text-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.85 * var(--glass-strength)));
+}
+
 .player-enhanced media-controller::part(centered-layer) {
   z-index: 3;
 }
@@ -21,13 +54,14 @@
   height: 48px !important;
   min-height: 48px !important;
   padding: 0 max(12px, var(--safe-right)) max(8px, var(--safe-bottom)) max(12px, var(--safe-left)) !important;
-  /* Deeper scrim so transport stays readable on bright lesson slides */
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.42) 55%,
-    transparent 100%
-  ) !important;
+  /* Glass transport bar: --glass-scrim keeps text legible over bright lesson
+     slides (deeper near the bar, fading up), --glass-tint is the material
+     fill underneath it. Both collapse to a solid fallback automatically
+     under prefers-reduced-transparency/contrast (see tokens.css). */
+  background: var(--glass-scrim-bottom), var(--glass-tint) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-top: 1px solid var(--glass-border) !important;
   box-sizing: border-box !important;
   gap: 4px !important;
 }
@@ -135,6 +169,7 @@
   justify-content: center !important;
   width: 100% !important;
   height: 100% !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, calc(0.85 * var(--glass-strength)))) !important;
 }
 
 .player-enhanced media-play-button svg {
@@ -179,6 +214,7 @@
   align-items: center !important;
   background: transparent !important;
   color: rgba(255, 255, 255, 0.95) !important;
+  text-shadow: var(--glass-text-shadow) !important;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   font-size: 13px !important;
   font-weight: 500 !important;
@@ -256,13 +292,6 @@
   transform: scale(1.12) !important;
 }
 
-/* Hide PiP and screen-reader only buttons from control row */
-.player-enhanced .cinema-button.sr-only-actionable,
-.player-enhanced .cinema-button[aria-label='Picture in picture'],
-.player-enhanced .cinema-button[title='Picture in picture'] {
-  display: none !important;
-}
-
 /* Right Controls: Minimalist Outline Icons */
 .player-enhanced .cinema-button {
   display: inline-flex !important;
@@ -288,6 +317,11 @@
   background: rgba(255, 255, 255, 0.15) !important;
 }
 
+.player-enhanced .cinema-button:disabled {
+  opacity: 0.38 !important;
+  cursor: not-allowed !important;
+}
+
 .player-enhanced .cinema-button[aria-pressed='true'] {
   color: #ff987b !important;
   background: rgba(255, 152, 123, 0.2) !important;
@@ -297,6 +331,9 @@
   width: 19px !important;
   height: 19px !important;
   stroke: currentColor !important;
+  /* text-shadow doesn't apply to SVG strokes; drop-shadow is the icon
+     equivalent of --glass-text-shadow's contrast safety net. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, calc(0.85 * var(--glass-strength)))) !important;
 }
 
 .player-enhanced .cinema-top-actions {
@@ -304,11 +341,16 @@
   justify-content: flex-end !important;
   width: 100% !important;
   padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left)) !important;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 100%) !important;
+  background: var(--glass-scrim-top) !important;
   gap: 4px !important;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease !important;
+  transition: opacity var(--motion-med) ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-top-actions {
+    transition: none !important;
+  }
 }
 
 /* Reveal study/transport chrome only while Media Chrome reports user activity —
@@ -355,6 +397,56 @@
   visibility: hidden;
 }
 
+/* Scrub thumbnail preview (progressive sources only — see chrome.ts;
+   HLS needs a real sprite/storyboard, flagged as separate follow-up). */
+.player-enhanced .cinema-scrub-preview {
+  position: absolute;
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease;
+}
+.player-enhanced .cinema-scrub-preview.is-visible {
+  opacity: 1;
+}
+.player-enhanced .cinema-scrub-preview canvas {
+  display: block;
+  width: 160px;
+  height: 90px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--elevation-4);
+  background: #000;
+}
+.player-enhanced .cinema-scrub-preview-time {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-scrub-preview {
+    transition: none;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  /* Hover-driven; there's no hover on touch, so don't reserve the space. */
+  .player-enhanced .cinema-scrub-preview {
+    display: none;
+  }
+}
+
 .player-enhanced .cinema-seek-feedback {
   position: absolute;
   top: 50%;
@@ -367,6 +459,99 @@
   font-size: 20px;
   pointer-events: none;
   z-index: 2;
+}
+
+/* Vertical drag-to-adjust (brightness/volume) indicator — a frosted pill on
+   whichever side is being dragged, matching the seek feedback's "quiet
+   toast" footprint rather than a full HUD. */
+.player-enhanced .cinema-adjust-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 44px;
+  padding: var(--space-3) 0;
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--elevation-3), var(--glass-specular);
+  color: var(--text);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity var(--motion-med) ease;
+}
+.player-enhanced .cinema-adjust-indicator[hidden] {
+  display: flex !important;
+  opacity: 0;
+}
+.player-enhanced .cinema-adjust-indicator.side-left {
+  left: max(16px, var(--safe-left));
+}
+.player-enhanced .cinema-adjust-indicator.side-right {
+  right: max(16px, var(--safe-right));
+}
+.player-enhanced .cinema-adjust-icon {
+  display: flex;
+  width: 18px;
+  height: 18px;
+}
+.player-enhanced .cinema-adjust-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+}
+.player-enhanced .cinema-adjust-track {
+  position: relative;
+  width: 4px;
+  height: 90px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.player-enhanced .cinema-adjust-fill {
+  width: 100%;
+  background: var(--coral);
+  border-radius: var(--radius-full);
+  transition: height 60ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-enhanced .cinema-adjust-indicator {
+    transition: none;
+  }
+  .player-enhanced .cinema-adjust-fill {
+    transition: none;
+  }
+}
+
+/* Long-press speed badge (hold anywhere above the notes zone for 2x). */
+.player-enhanced .cinema-speed-badge {
+  position: absolute;
+  top: max(16px, var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  pointer-events: none;
+  z-index: 2;
+}
+.player-enhanced .cinema-speed-badge[hidden] {
+  display: none;
 }
 
 .player-enhanced.controls-locked .cinema-top-actions,
@@ -382,6 +567,18 @@
     padding: 0 8px 6px !important;
     gap: 2px !important;
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    /* The transport row doesn't reflow onto a second line at this width (7+
+       icons, 44px each, won't fit next to the timeline) — this fade is the
+       visible cue that there's more to reach by scrolling right, instead of
+       the controls just silently clipping at the viewport edge. */
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
+  }
+  .player-enhanced .cinema-button,
+  .player-enhanced media-captions-button {
+    scroll-snap-align: end;
   }
   .player-enhanced media-play-button,
   .player-enhanced media-mute-button,
@@ -582,24 +779,29 @@
   right: 14px;
   width: 310px;
   max-width: calc(100% - 28px);
-  background: rgba(13, 16, 23, 0.96);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 14px 16px;
+  background: var(--glass-tint-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-5);
   box-shadow:
-    0 16px 40px -8px rgba(0, 0, 0, 0.8),
-    0 0 1px 1px rgba(255, 255, 255, 0.08);
-  z-index: 100;
+    var(--elevation-4),
+    var(--glass-specular);
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   pointer-events: auto;
-  color: #f1f5f9;
+  color: var(--text);
   box-sizing: border-box;
-  animation: cinemaPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cinemaPopoverIn var(--motion-med) var(--spring-ios);
   transform-origin: bottom right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-settings-popover {
+    animation: none;
+  }
 }
 
 .cinema-settings-popover[hidden] {
@@ -657,10 +859,10 @@
 }
 
 .cinema-settings-popover .popover-chip.active {
-  background: #ff6b4a;
-  border-color: #ff6b4a;
+  background: var(--coral);
+  border-color: var(--coral);
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(255, 107, 74, 0.45);
+  box-shadow: 0 0 12px var(--accent-glow);
 }
 
 .cinema-settings-popover .popover-switch-row {
@@ -692,7 +894,7 @@
 }
 
 .cinema-settings-popover .ios-switch.is-on {
-  background: #ff6b4a;
+  background: var(--coral);
 }
 
 .cinema-settings-popover .ios-switch-thumb {
@@ -711,10 +913,17 @@
 
 .cinema-settings-btn.is-active {
   background: rgba(255, 255, 255, 0.2);
-  color: #ff6b4a;
+  color: var(--coral);
 }
 
 @media (max-width: 600px), (pointer: coarse) {
+  /* The visible track stays a thin line (standard scrubber look); the
+     component's actual drag/tap target is its full box height, which this
+     brings up to the project's own declared --touch-min. */
+  .player-enhanced media-time-range,
+  .player-enhanced .cinema-timeline {
+    min-height: var(--touch-min) !important;
+  }
   .player-enhanced .cinema-speed {
     min-width: var(--touch-min);
     min-height: var(--touch-min);

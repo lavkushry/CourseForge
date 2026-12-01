@@ -12,18 +12,18 @@ import (
 const TransformVersionV6 = "m3-core-v6"
 
 type InterviewPrepSessionRow struct {
-	ID              string  `json:"id"`
-	UserID          string  `json:"user_id"`
-	CourseID        string  `json:"course,omitempty"`
-	Topic           string  `json:"topic"`
-	Question        string  `json:"question"`
-	Answer          string  `json:"answer,omitempty"`
-	Score           *int    `json:"score,omitempty"`
-	Feedback        string  `json:"feedback,omitempty"`
-	ReadinessScore  *int    `json:"readiness_score,omitempty"`
-	Status          string  `json:"status"`
-	CreatedAt       string  `json:"created_at,omitempty"`
-	CompletedAt     string  `json:"completed_at,omitempty"`
+	ID             string `json:"id"`
+	UserID         string `json:"user_id"`
+	CourseID       string `json:"course,omitempty"`
+	Topic          string `json:"topic"`
+	Question       string `json:"question"`
+	Answer         string `json:"answer,omitempty"`
+	Score          *int   `json:"score,omitempty"`
+	Feedback       string `json:"feedback,omitempty"`
+	ReadinessScore *int   `json:"readiness_score,omitempty"`
+	Status         string `json:"status"`
+	CreatedAt      string `json:"created_at,omitempty"`
+	CompletedAt    string `json:"completed_at,omitempty"`
 }
 
 type LearningEventRow struct {
@@ -36,23 +36,23 @@ type LearningEventRow struct {
 }
 
 type LessonBriefRow struct {
-	LessonID       string          `json:"video_id"`
-	CourseID       string          `json:"course"`
-	Bullets        json.RawMessage `json:"bullets_json"`
-	Prerequisites  string          `json:"prerequisites,omitempty"`
-	Outcome        string          `json:"outcome,omitempty"`
-	GeneratedAt    string          `json:"generated_at,omitempty"`
+	LessonID      string          `json:"video_id"`
+	CourseID      string          `json:"course"`
+	Bullets       json.RawMessage `json:"bullets_json"`
+	Prerequisites string          `json:"prerequisites,omitempty"`
+	Outcome       string          `json:"outcome,omitempty"`
+	GeneratedAt   string          `json:"generated_at,omitempty"`
 }
 
 type PlacementTestRow struct {
-	ID                      string          `json:"id"`
-	UserID                  string          `json:"user_id"`
-	CourseID                string          `json:"course"`
-	Score                   int             `json:"score"`
-	RecommendedLessonID     string          `json:"recommended_lesson_id,omitempty"`
-	RecommendedLessonTitle  string          `json:"recommended_lesson_title,omitempty"`
-	Answers                 json.RawMessage `json:"answers_json"`
-	CreatedAt               string          `json:"created_at,omitempty"`
+	ID                     string          `json:"id"`
+	UserID                 string          `json:"user_id"`
+	CourseID               string          `json:"course"`
+	Score                  int             `json:"score"`
+	RecommendedLessonID    string          `json:"recommended_lesson_id,omitempty"`
+	RecommendedLessonTitle string          `json:"recommended_lesson_title,omitempty"`
+	Answers                json.RawMessage `json:"answers_json"`
+	CreatedAt              string          `json:"created_at,omitempty"`
 }
 
 type ReminderDeliveryRow struct {

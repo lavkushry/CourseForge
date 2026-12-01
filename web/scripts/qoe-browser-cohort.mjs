@@ -291,23 +291,26 @@ async function oneRun(i) {
 
   // Steady play after first frame (capacity-doc wants long sessions; this is a short sample window).
   // Poll for empty-video remounts (observed mid-step flake: readyState 0 / empty src after firstFrame).
+  // Cap recoveries — unbounded waitFor on a dead player hung the N=20 cohort for ~20m.
   const steadyMs = process.env.QOE_STEADY_MS ? Number(process.env.QOE_STEADY_MS) : 8000;
-  const sliceMs = 2000;
+  const sliceMs = 3000;
   let recovered = 0;
+  const maxRecoveries = 2;
   for (let elapsed = 0; elapsed < steadyMs; elapsed += sliceMs) {
     await page.waitForTimeout(Math.min(sliceMs, steadyMs - elapsed));
     const alive = await page.evaluate(() => {
       const v = document.querySelector('video');
-      return !!(v && (v.currentSrc || v.src) && v.readyState >= 2 && v.currentTime > 0);
+      if (!v) return false;
+      const hasSrc = !!(v.currentSrc || v.src);
+      // EOS / paused still counts as alive if element retains media.
+      return hasSrc && (v.readyState >= 2 || (Number.isFinite(v.duration) && v.duration > 0));
     });
-    if (alive) continue;
+    if (alive || recovered >= maxRecoveries) continue;
     recovered += 1;
-    // Re-hook clocks on a replacement <video> if the player remounted.
     await page.evaluate(() => {
       const prev = window.__cfQoe || {};
       const v = document.querySelector('video');
-      if (!v) return;
-      if (v.__cfQoeHooked && window.__cfQoe) return;
+      if (!v || (v.__cfQoeHooked && window.__cfQoe)) return;
       v.__cfQoeHooked = true;
       window.__cfQoe = {
         waiting: prev.waiting || 0,
@@ -324,83 +327,18 @@ async function oneRun(i) {
         _obsStart: prev._obsStart || performance.now(),
         recovered: (prev.recovered || 0) + 1,
       };
-      const qoe = () => window.__cfQoe;
-      const flushPlay = now => {
-        const q = qoe();
-        if (!q._playStart) return;
-        const dt = now - q._playStart;
-        q.playingMs += dt;
-        if (!q._seeking) q.playingMsExSeek += dt;
-        q._playStart = 0;
-      };
-      const flushWait = now => {
-        const q = qoe();
-        if (!q._waitStart) return;
-        const dt = now - q._waitStart;
-        q.waitingMs += dt;
-        if (!q._seeking) q.waitingMsExSeek += dt;
-        q._waitStart = 0;
-      };
-      v.addEventListener('waiting', () => {
-        const q = qoe();
-        const now = performance.now();
-        q.waiting += 1;
-        flushPlay(now);
-        if (!q._waitStart) q._waitStart = now;
-      });
-      v.addEventListener('stalled', () => {
-        qoe().stalled += 1;
-      });
-      v.addEventListener('playing', () => {
-        const q = qoe();
-        const now = performance.now();
-        flushWait(now);
-        if (!q._playStart) q._playStart = now;
-      });
-      v.addEventListener('pause', () => {
-        flushPlay(performance.now());
-      });
-      v.addEventListener('seeking', () => {
-        const q = qoe();
-        const now = performance.now();
-        if (q._seeking) return;
-        flushPlay(now);
-        flushWait(now);
-        q._seeking = true;
-        q._seekStart = now;
-      });
-      v.addEventListener('seeked', () => {
-        const q = qoe();
-        const now = performance.now();
-        if (q._seekStart) {
-          q.seekWallMs += now - q._seekStart;
-          q._seekStart = 0;
-        }
-        q._seeking = false;
-        if (!v.paused && !q._playStart) q._playStart = now;
-      });
-      if (!v.paused && v.readyState >= 2) {
-        window.__cfQoe._playStart = performance.now();
-      }
     });
-    const playToggle = page.locator('#play-toggle');
-    if (await playToggle.isVisible().catch(() => false)) {
-      await playToggle.click({ force: true }).catch(() => {});
-    } else {
-      await page.locator('video').evaluate(v => v.play().catch(() => {})).catch(() => {});
-    }
-    try {
-      await page.waitForFunction(
+    await page.locator('video').evaluate(v => v && v.play && v.play().catch(() => {})).catch(() => {});
+    await page
+      .waitForFunction(
         () => {
           const v = document.querySelector('video');
-          return v && v.readyState >= 2 && v.currentTime > 0.05;
+          return v && (v.currentSrc || v.src) && v.readyState >= 2;
         },
         null,
-        { timeout: 15000 },
-      );
-    } catch {
-      // Leave recovery count; final ok check remains fail-closed if still dead.
-    }
+        { timeout: 5000 },
+      )
+      .catch(() => {});
   }
 
   // ArrowRight seeks +10s. After long steady on a short fixture (mediasim ≈60s),
@@ -442,7 +380,7 @@ async function oneRun(i) {
   const beforeSeek = await liveVideo.evaluate(v => v.currentTime).catch(() => 0);
   await page.locator('#player-wrap').focus();
   await page.keyboard.press('ArrowRight');
-  let seekOk = false;
+  let seekOk;
   try {
     await page.waitForFunction(
       t0 => {

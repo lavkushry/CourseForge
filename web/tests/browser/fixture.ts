@@ -260,6 +260,44 @@ export async function installContractFixture(context: BrowserContext, options: {
         owner: owner === id,
       });
     }
+    if (path === '/labs' && method === 'GET') {
+      return json(route, {
+        labs: [
+          {
+            slug: 'fixture-lab',
+            title: 'Fixture Lab',
+            type: 'python',
+            objective: 'Return the correct greeting.',
+            filename: 'solution.py',
+            tip: 'Remember to return, not print.',
+            starter: 'def greet(name):\n    pass\n',
+          },
+        ],
+        grading_available: true,
+        kind_available: true,
+      });
+    }
+    if (path === '/labs/fixture-lab/start' && method === 'POST') {
+      return json(route, {
+        session_id: 'fixture-lab-session',
+        slug: 'fixture-lab',
+        filename: 'solution.py',
+        content: 'def greet(name):\n    pass\n',
+        title: 'Fixture Lab',
+        objective: 'Return the correct greeting.',
+        tip: 'Remember to return, not print.',
+        type: 'python',
+        category: 'python',
+        level: 'beginner',
+        status: 'open',
+        revision: 1,
+        content_hash: 'fixture-hash',
+        grading_available: true,
+        result: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+    }
     return json(route, { detail: `Unimplemented fixture operation ${method} ${path}` }, 404);
   });
   await context.route('**/media/**', async route => {

@@ -16,3 +16,15 @@ func TestLeaseHoldTTLMatchesLongRangeDoc(t *testing.T) {
 		t.Fatalf("leaseHoldExpiry=%v want %v", got, want)
 	}
 }
+
+func TestRecommendedClientPulseMaxUnderLeaseHoldTTL(t *testing.T) {
+	if RecommendedClientPulseMax != 5*time.Second {
+		t.Fatalf("RecommendedClientPulseMax=%v want 5s (player HEARTBEAT_MAX_MS)", RecommendedClientPulseMax)
+	}
+	if RecommendedClientPulseMax >= LeaseHoldTTL {
+		t.Fatalf("client pulse max %v must be < LeaseHoldTTL %v", RecommendedClientPulseMax, LeaseHoldTTL)
+	}
+	if LeaseHoldTTL/RecommendedClientPulseMax < 8 {
+		t.Fatalf("want ≥8× TTL headroom, got LeaseHoldTTL/pulseMax=%d", LeaseHoldTTL/RecommendedClientPulseMax)
+	}
+}

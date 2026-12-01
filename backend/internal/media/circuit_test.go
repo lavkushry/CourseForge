@@ -35,10 +35,8 @@ func TestCircuitBreakerOpensAfterRepeatedFailures(t *testing.T) {
 	if c.trips != 1 {
 		t.Fatalf("duplicate trip count %d", c.trips)
 	}
-	if c.allow(now.Add(circuitCooldown + time.Second)) {
-		// allow() after cooldown returns true but does not clear openUntil until success;
-		// verify cooldown elapsed path.
-	} else {
+	// allow() after cooldown returns true but does not clear openUntil until success.
+	if !c.allow(now.Add(circuitCooldown + time.Second)) {
 		t.Fatal("cooldown should permit retries")
 	}
 	c.success()

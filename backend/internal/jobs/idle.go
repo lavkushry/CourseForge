@@ -7,9 +7,9 @@ import (
 
 // IdleStats reports bounded maintenance work performed when the claim loop is empty.
 type IdleStats struct {
-	Parked        int64
-	OutboxPruned  int64
-	JobsPruned    int64
+	Parked       int64
+	OutboxPruned int64
+	JobsPruned   int64
 }
 
 // IdleMaintenance parks exhausted outbox rows and prunes delivered outbox /

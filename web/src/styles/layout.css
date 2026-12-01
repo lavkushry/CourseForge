@@ -477,6 +477,16 @@
     padding: 10px 14px;
   }
 
+  /* polish.css's shared button reset (.hero-play:not([hidden]), loaded
+     later) sets min-height:40px with higher specificity than the bare
+     .hero-play rule above, so it wins for that one property and the hero
+     Play button — the most important control on the page — renders ~0.7px
+     under the 44px touch-target minimum its sibling list-button gets.
+     Outweigh it without touching the shared reset other buttons rely on. */
+  .hero-actions .hero-play:not([hidden]) {
+    min-height: 44px;
+  }
+
   .hero-footnote {
     font-size: 0.58rem;
     max-width: 90%;
@@ -503,7 +513,7 @@
     gap: var(--space-5);
   }
 
-  .section-heading h1 {
+  #catalog-heading {
     font-size: 1.95rem;
     max-width: 310px;
   }

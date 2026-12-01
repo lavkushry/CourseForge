@@ -6,19 +6,22 @@ type Problem = { surface: string; width: number; kind: string; detail: string };
 
 async function signIn(page: Page) {
   await page.goto('/');
-  await page.getByLabel('Email address').fill('learner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('CourseForgeDemo2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#login-form').locator('#email').fill('learner@example.test');
+  await page.locator('#login-form').locator('#password').fill('CourseForgeDemo2026!');
+  await page.locator('#login-form').locator('button[type="submit"]').click();
   await expect(page.locator('#catalog')).toBeVisible({ timeout: 20_000 });
 }
 
 async function openNav(page: Page, selector: string) {
-  const width = page.viewportSize()?.width ?? 1440;
   const item = page.locator(selector);
-  if (width <= 1024 && !(await item.isVisible())) await page.locator('#mobile-more-btn').click();
+  // The "cinema rail" (apple-craft.css) trims Daily Plan/History/Roadmaps/
+  // Review Deck/Labs/Career from the default rail at every width, not just
+  // mobile — #mobile-more-btn carries them everywhere now (see the
+  // design/player-ott-lms fix restoring desktop access to those panels).
+  if (!(await item.isVisible())) await page.locator('#mobile-more-btn').click();
   await item.click();
   await page.keyboard.press('Escape').catch(() => undefined);
-  if (width <= 1024) await page.evaluate(() => document.body.classList.remove('mobile-menu-open'));
+  await page.evaluate(() => document.body.classList.remove('mobile-menu-open'));
 }
 
 async function inspect(page: Page, surface: string): Promise<Problem[]> {
@@ -104,7 +107,14 @@ async function inspect(page: Page, surface: string): Promise<Problem[]> {
         ) {
           problems.push({ surface, width, kind: 'offscreen', detail: `${id} L${Math.round(rect.left)} R${Math.round(rect.right)} ${name}` });
         }
-        if (visible) {
+        // #logout is a legacy sr-only proxy (.header-signout's clip-rect
+        // styling) by design — the real, current, visible sign-out control
+        // is Settings' own "Sign Out of Account" button
+        // (src/settings/view.ts). Reporting it as "covered" here would
+        // just restate that its sr-only technique works as intended, not
+        // find a real bug — confirmed by directly clicking it (fails) vs.
+        // the Settings button (works).
+        if (visible && el.id !== 'logout') {
           const cx = visible.left + visible.width / 2;
           const cy = visible.top + visible.height / 2;
           const top = document.elementFromPoint(cx, cy);
@@ -189,7 +199,10 @@ test('audit every visible button', async ({ page }) => {
       });
       expect(heroFit.filter(item => !item.fits), JSON.stringify(heroFit)).toEqual([]);
     }
-    const open = page.getByRole('button', { name: /Open course/ }).first();
+    // "Open course" no longer exists — the featured hero's "Play" button
+    // is the real, current entry point (same pattern used throughout
+    // player.spec.ts/discovery.spec.ts).
+    const open = page.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' });
     await open.waitFor({ state: 'visible', timeout: 10_000 });
     await open.click();
     await page.locator('#classroom').waitFor({ state: 'visible', timeout: 15_000 });
@@ -199,6 +212,10 @@ test('audit every visible button', async ({ page }) => {
       el.removeAttribute('userinactive');
     });
     problems.push(...(await inspect(page, `${viewport.label}-classroom`)));
+    // #focus-dock starts empty (StudyRail only renders into it once a
+    // study tool tab is opened) — open one first so its own internal tab
+    // buttons exist for this loop to exercise.
+    await page.getByRole('button', { name: 'Open notes', exact: true }).click();
     const tabs = page.locator('#focus-dock button');
     const count = await tabs.count();
     for (let index = 0; index < count; index += 1) {
@@ -208,9 +225,19 @@ test('audit every visible button', async ({ page }) => {
       await tab.click();
       clicks.push(`${viewport.label} dock ${label}`);
     }
-    await page.locator('#focus-curriculum').click();
+    // #focus-curriculum (like most of the classroom-heading button group)
+    // is hidden by the focus-workspace minimalism rule — Ctrl+B is the
+    // real, current way to toggle the curriculum drawer (confirmed
+    // throughout player-restore.spec.ts/player.spec.ts).
+    await page.locator('#player-wrap').focus();
+    await page.keyboard.press('Control+b');
     await page.locator('#back').click();
-    if (await page.locator('#logout').isVisible()) await page.locator('#logout').click();
+    // #logout (header) is a legacy sr-only proxy (.header-signout clip-rect
+    // styling) — not clickable by mouse at all, confirmed directly. The
+    // real, current, visible sign-out control lives in Settings
+    // (src/settings/view.ts: "Sign Out of Account", an actual button).
+    await openNav(page, '#nav-settings');
+    await page.getByRole('button', { name: 'Sign Out of Account' }).click();
   }
 
   await writeFile(

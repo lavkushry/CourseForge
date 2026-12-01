@@ -29,6 +29,7 @@ export class OmniSearch {
   private courses: Course[] = [];
   private lessonIndex: Map<string, { course: Course; lesson: Lesson }> = new Map();
   private selectedIndex = 0;
+  private suppressReopenUntil = 0;
   private currentResults: SearchItem[] = [];
   private boundKeyDown: (e: KeyboardEvent) => void;
   private readonly debouncedRender: DebouncedFn<[]>;
@@ -193,6 +194,14 @@ export class OmniSearch {
   }
 
   open(initialQuery = ''): void {
+    // Closing a modal dialog restores focus to whatever had it beforehand
+    // (here, almost always #header-quick-search, since that's what's
+    // focused when a click/focus on it calls this). That refocus fires the
+    // header field's own 'focus' handler, which calls open() again —
+    // without this guard the dialog could never actually close. A real
+    // re-open a user intends (clicking the field again) happens well
+    // outside this window; the one right after our own close() doesn't.
+    if (Date.now() < this.suppressReopenUntil) return;
     if (!this.dialog) this.ensureDialog();
     if (!this.dialog) return;
 
@@ -215,6 +224,13 @@ export class OmniSearch {
 
   close(): void {
     this.debouncedRender.cancel();
+    // Set before calling the native close(), not after — closing a modal
+    // dialog synchronously restores focus to whatever had it beforehand
+    // (almost always #header-quick-search), which synchronously fires that
+    // field's own 'focus' handler and calls open() again, all before
+    // dialog.close() itself returns. Setting the guard after close()
+    // would be too late to stop that reentrant call.
+    this.suppressReopenUntil = Date.now() + 250;
     if (this.dialog?.open) {
       this.dialog.close();
     }

@@ -49,16 +49,16 @@ type Snapshot struct {
 	SavedItems        []SavedItemRow        `json:"saved_items,omitempty"`
 
 	// v3 tables (require TransformVersionV3). No pgvector / embeddings.
-	HistoryCleared       []HistoryClearedRow       `json:"history_cleared,omitempty"`
-	WatchHistory         []WatchHistoryRow         `json:"watch_history,omitempty"`
-	LessonVisits         []LessonVisitRow          `json:"lesson_visits,omitempty"`
-	LessonActivityTotals []LessonActivityTotalRow  `json:"lesson_activity_totals,omitempty"`
-	HabitPreferences     []HabitPreferenceRow      `json:"habit_preferences,omitempty"`
-	LearningPreferences  []LearningPreferenceRow   `json:"learning_preferences,omitempty"`
-	HabitDays            []HabitDayRow             `json:"habit_days,omitempty"`
-	CourseCertificates   []CourseCertificateRow    `json:"course_certificates,omitempty"`
-	TranscriptChunks     []TranscriptChunkRow      `json:"transcript_chunks,omitempty"`
-	AccountTokens        []AccountTokenRow         `json:"account_tokens,omitempty"`
+	HistoryCleared       []HistoryClearedRow      `json:"history_cleared,omitempty"`
+	WatchHistory         []WatchHistoryRow        `json:"watch_history,omitempty"`
+	LessonVisits         []LessonVisitRow         `json:"lesson_visits,omitempty"`
+	LessonActivityTotals []LessonActivityTotalRow `json:"lesson_activity_totals,omitempty"`
+	HabitPreferences     []HabitPreferenceRow     `json:"habit_preferences,omitempty"`
+	LearningPreferences  []LearningPreferenceRow  `json:"learning_preferences,omitempty"`
+	HabitDays            []HabitDayRow            `json:"habit_days,omitempty"`
+	CourseCertificates   []CourseCertificateRow   `json:"course_certificates,omitempty"`
+	TranscriptChunks     []TranscriptChunkRow     `json:"transcript_chunks,omitempty"`
+	AccountTokens        []AccountTokenRow        `json:"account_tokens,omitempty"`
 
 	// v4 tables (require TransformVersionV4). Quizzes/reviews/plans/focus/jobs; no pgvector.
 	Jobs               []JobRow               `json:"jobs,omitempty"`
@@ -76,17 +76,17 @@ type Snapshot struct {
 	HabitActions       []HabitActionRow       `json:"habit_actions,omitempty"`
 
 	// v5 tables (require TransformVersionV5). AI tutor logs are inventory-only (no PG table yet).
-	ReviewAttempts           []ReviewAttemptRow           `json:"review_attempts,omitempty"`
-	ReviewSessionAttempts    []ReviewSessionAttemptRow    `json:"review_session_attempts,omitempty"`
-	LearningPaths            []LearningPathRow            `json:"learning_paths,omitempty"`
-	LearningPathCompletions  []LearningPathCompletionRow  `json:"learning_path_completions,omitempty"`
-	TopicAssessments         []TopicAssessmentRow         `json:"topic_assessments,omitempty"`
-	TopicAssessmentAttempts  []TopicAssessmentAttemptRow  `json:"topic_assessment_attempts,omitempty"`
-	PracticeSessions         []PracticeSessionRow         `json:"practice_sessions,omitempty"`
-	PracticeAttempts         []PracticeAttemptRow         `json:"practice_attempts,omitempty"`
-	LabSessions              []LabSessionRow              `json:"lab_sessions,omitempty"`
-	LabRevisions             []LabRevisionRow             `json:"lab_revisions,omitempty"`
-	AiTutorLogs              []AiTutorLogRow              `json:"ai_tutor_logs,omitempty"`
+	ReviewAttempts          []ReviewAttemptRow          `json:"review_attempts,omitempty"`
+	ReviewSessionAttempts   []ReviewSessionAttemptRow   `json:"review_session_attempts,omitempty"`
+	LearningPaths           []LearningPathRow           `json:"learning_paths,omitempty"`
+	LearningPathCompletions []LearningPathCompletionRow `json:"learning_path_completions,omitempty"`
+	TopicAssessments        []TopicAssessmentRow        `json:"topic_assessments,omitempty"`
+	TopicAssessmentAttempts []TopicAssessmentAttemptRow `json:"topic_assessment_attempts,omitempty"`
+	PracticeSessions        []PracticeSessionRow        `json:"practice_sessions,omitempty"`
+	PracticeAttempts        []PracticeAttemptRow        `json:"practice_attempts,omitempty"`
+	LabSessions             []LabSessionRow             `json:"lab_sessions,omitempty"`
+	LabRevisions            []LabRevisionRow            `json:"lab_revisions,omitempty"`
+	AiTutorLogs             []AiTutorLogRow             `json:"ai_tutor_logs,omitempty"`
 
 	// v6 tables (require TransformVersionV6). Includes PG destinations added in 036_legacy_archive.
 	InterviewPrepSessions []InterviewPrepSessionRow `json:"interview_prep_sessions,omitempty"`
@@ -115,26 +115,26 @@ type UserRow struct {
 }
 
 type CourseRow struct {
-	ID                 string `json:"id"`
-	Title              string `json:"title"`
-	Description        string `json:"description"`
-	Published          bool   `json:"published"`
-	CoverRelativePath  string `json:"cover_relative_path,omitempty"`
-	CoverKind          string `json:"cover_kind,omitempty"`
+	ID                string `json:"id"`
+	Title             string `json:"title"`
+	Description       string `json:"description"`
+	Published         bool   `json:"published"`
+	CoverRelativePath string `json:"cover_relative_path,omitempty"`
+	CoverKind         string `json:"cover_kind,omitempty"`
 }
 
 type LessonRow struct {
-	ID                  string  `json:"id"`
-	CourseID            string  `json:"course_id"`
-	Title               string  `json:"title"`
-	SortOrder           int     `json:"sort_order"`
-	DurationSeconds     float64 `json:"duration_seconds"`
-	SourceRelativePath  string  `json:"source_relative_path,omitempty"`
-	SourceBytes         int64   `json:"source_bytes,omitempty"`
-	SourceMtimeNs       int64   `json:"source_mtime_ns,omitempty"`
-	SourceLanguage      string  `json:"source_language,omitempty"`
-	IndexedAt           string  `json:"indexed_at,omitempty"`
-	SourceError         string  `json:"source_error,omitempty"`
+	ID                 string  `json:"id"`
+	CourseID           string  `json:"course_id"`
+	Title              string  `json:"title"`
+	SortOrder          int     `json:"sort_order"`
+	DurationSeconds    float64 `json:"duration_seconds"`
+	SourceRelativePath string  `json:"source_relative_path,omitempty"`
+	SourceBytes        int64   `json:"source_bytes,omitempty"`
+	SourceMtimeNs      int64   `json:"source_mtime_ns,omitempty"`
+	SourceLanguage     string  `json:"source_language,omitempty"`
+	IndexedAt          string  `json:"indexed_at,omitempty"`
+	SourceError        string  `json:"source_error,omitempty"`
 }
 
 type EnrollmentRow struct {
@@ -294,14 +294,14 @@ func (s Snapshot) Validate() error {
 
 // Plan is the deterministic dry-run report (no destination writes).
 type Plan struct {
-	FormatVersion    int            `json:"format_version"`
-	TransformVersion string         `json:"transform_version"`
-	CutoverPolicy    string         `json:"cutover_policy"`
-	MigrationAuthorized bool        `json:"migration_authorized"`
-	RowCounts        map[string]int `json:"row_counts"`
-	CanonicalChecksum string        `json:"canonical_checksum"`
-	SkippedLiveSessions int         `json:"skipped_live_sessions"`
-	Notes            []string       `json:"notes"`
+	FormatVersion       int            `json:"format_version"`
+	TransformVersion    string         `json:"transform_version"`
+	CutoverPolicy       string         `json:"cutover_policy"`
+	MigrationAuthorized bool           `json:"migration_authorized"`
+	RowCounts           map[string]int `json:"row_counts"`
+	CanonicalChecksum   string         `json:"canonical_checksum"`
+	SkippedLiveSessions int            `json:"skipped_live_sessions"`
+	Notes               []string       `json:"notes"`
 }
 
 // DryRun builds a fail-closed plan without touching PostgreSQL.
@@ -310,63 +310,63 @@ func DryRun(s Snapshot) (Plan, error) {
 		return Plan{}, err
 	}
 	counts := map[string]int{
-		"users":              len(s.Users),
-		"courses":            len(s.Courses),
-		"lessons":            len(s.Lessons),
-		"enrollments":        len(s.Enrollments),
-		"progress":           len(s.Progress),
-		"notes":              len(s.Notes),
-		"auth_sessions":      len(s.AuthSessions),
-		"bookmarks":          len(s.Bookmarks),
-		"materials":          len(s.Materials),
-		"player_preferences": len(s.PlayerPreferences),
-		"playback_totals":    len(s.PlaybackTotals),
-		"lesson_providers":       len(s.LessonProviders),
-		"saved_items":            len(s.SavedItems),
-		"history_cleared":        len(s.HistoryCleared),
-		"watch_history":          len(s.WatchHistory),
-		"lesson_visits":          len(s.LessonVisits),
-		"lesson_activity_totals": len(s.LessonActivityTotals),
-		"habit_preferences":      len(s.HabitPreferences),
-		"learning_preferences":   len(s.LearningPreferences),
-		"habit_days":             len(s.HabitDays),
-		"course_certificates":    len(s.CourseCertificates),
-		"transcript_chunks":      len(s.TranscriptChunks),
-		"account_tokens":         len(s.AccountTokens),
-		"jobs":                   len(s.Jobs),
-		"lesson_quizzes":         len(s.LessonQuizzes),
-		"quiz_attempts":          len(s.QuizAttempts),
-		"review_cards":           len(s.ReviewCards),
-		"review_sessions":        len(s.ReviewSessions),
-		"planner_preferences":    len(s.PlannerPreferences),
-		"week_preferences":       len(s.WeekPreferences),
-		"daily_plans":            len(s.DailyPlans),
-		"daily_plan_items":       len(s.DailyPlanItems),
-		"weekly_plans":           len(s.WeeklyPlans),
-		"focus_sessions":         len(s.FocusSessions),
-		"focus_intervals":            len(s.FocusIntervals),
-		"habit_actions":              len(s.HabitActions),
-		"review_attempts":            len(s.ReviewAttempts),
-		"review_session_attempts":    len(s.ReviewSessionAttempts),
-		"learning_paths":             len(s.LearningPaths),
-		"learning_path_completions":  len(s.LearningPathCompletions),
-		"topic_assessments":          len(s.TopicAssessments),
-		"topic_assessment_attempts":  len(s.TopicAssessmentAttempts),
-		"practice_sessions":          len(s.PracticeSessions),
-		"practice_attempts":          len(s.PracticeAttempts),
-		"lab_sessions":               len(s.LabSessions),
-		"lab_revisions":              len(s.LabRevisions),
-		"ai_tutor_logs":              len(s.AiTutorLogs),
-		"interview_prep_sessions":    len(s.InterviewPrepSessions),
-		"learning_events":            len(s.LearningEvents),
-		"lesson_briefs":              len(s.LessonBriefs),
-		"placement_tests":            len(s.PlacementTests),
-		"reminder_deliveries":        len(s.ReminderDeliveries),
-		"syllabi":                    len(s.Syllabi),
-		"lab_submissions":            len(s.LabSubmissions),
-		"lab_grades":                 len(s.LabGrades),
-		"access_events":              len(s.AccessEvents),
-		"service_checks":             len(s.ServiceChecks),
+		"users":                     len(s.Users),
+		"courses":                   len(s.Courses),
+		"lessons":                   len(s.Lessons),
+		"enrollments":               len(s.Enrollments),
+		"progress":                  len(s.Progress),
+		"notes":                     len(s.Notes),
+		"auth_sessions":             len(s.AuthSessions),
+		"bookmarks":                 len(s.Bookmarks),
+		"materials":                 len(s.Materials),
+		"player_preferences":        len(s.PlayerPreferences),
+		"playback_totals":           len(s.PlaybackTotals),
+		"lesson_providers":          len(s.LessonProviders),
+		"saved_items":               len(s.SavedItems),
+		"history_cleared":           len(s.HistoryCleared),
+		"watch_history":             len(s.WatchHistory),
+		"lesson_visits":             len(s.LessonVisits),
+		"lesson_activity_totals":    len(s.LessonActivityTotals),
+		"habit_preferences":         len(s.HabitPreferences),
+		"learning_preferences":      len(s.LearningPreferences),
+		"habit_days":                len(s.HabitDays),
+		"course_certificates":       len(s.CourseCertificates),
+		"transcript_chunks":         len(s.TranscriptChunks),
+		"account_tokens":            len(s.AccountTokens),
+		"jobs":                      len(s.Jobs),
+		"lesson_quizzes":            len(s.LessonQuizzes),
+		"quiz_attempts":             len(s.QuizAttempts),
+		"review_cards":              len(s.ReviewCards),
+		"review_sessions":           len(s.ReviewSessions),
+		"planner_preferences":       len(s.PlannerPreferences),
+		"week_preferences":          len(s.WeekPreferences),
+		"daily_plans":               len(s.DailyPlans),
+		"daily_plan_items":          len(s.DailyPlanItems),
+		"weekly_plans":              len(s.WeeklyPlans),
+		"focus_sessions":            len(s.FocusSessions),
+		"focus_intervals":           len(s.FocusIntervals),
+		"habit_actions":             len(s.HabitActions),
+		"review_attempts":           len(s.ReviewAttempts),
+		"review_session_attempts":   len(s.ReviewSessionAttempts),
+		"learning_paths":            len(s.LearningPaths),
+		"learning_path_completions": len(s.LearningPathCompletions),
+		"topic_assessments":         len(s.TopicAssessments),
+		"topic_assessment_attempts": len(s.TopicAssessmentAttempts),
+		"practice_sessions":         len(s.PracticeSessions),
+		"practice_attempts":         len(s.PracticeAttempts),
+		"lab_sessions":              len(s.LabSessions),
+		"lab_revisions":             len(s.LabRevisions),
+		"ai_tutor_logs":             len(s.AiTutorLogs),
+		"interview_prep_sessions":   len(s.InterviewPrepSessions),
+		"learning_events":           len(s.LearningEvents),
+		"lesson_briefs":             len(s.LessonBriefs),
+		"placement_tests":           len(s.PlacementTests),
+		"reminder_deliveries":       len(s.ReminderDeliveries),
+		"syllabi":                   len(s.Syllabi),
+		"lab_submissions":           len(s.LabSubmissions),
+		"lab_grades":                len(s.LabGrades),
+		"access_events":             len(s.AccessEvents),
+		"service_checks":            len(s.ServiceChecks),
 	}
 	sum := canonicalChecksum(s)
 	notes := []string{
