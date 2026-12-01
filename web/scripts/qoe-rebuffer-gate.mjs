@@ -84,15 +84,16 @@ const env = {
   QOE_STEADY_MS: String(steadyMs),
   QOE_REBUFFER_HOLD_MS: String(holdMs),
 };
+// Inherit stdio so long mid-step/full cohorts stream progress (piped stdout
+// previously buffered until exit and looked hung for N×60s runs).
 const run = spawnSync(process.execPath, [cohort], {
   env,
   encoding: 'utf8',
-  stdio: ['ignore', 'pipe', 'pipe'],
-  // Long cohorts: allow up to ~3h wall for full-shaped attempts.
-  timeout: mode === 'full' ? 3 * 60 * 60 * 1000 : 45 * 60 * 1000,
+  stdio: ['ignore', 'inherit', 'inherit'],
+  // Long cohorts: allow up to ~3h wall for full-shaped attempts; stepped
+  // mid-steps with steady≥60s need >45m headroom (N=20×60s ≈25m+).
+  timeout: mode === 'full' ? 3 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000,
 });
-process.stdout.write(run.stdout || '');
-process.stderr.write(run.stderr || '');
 
 const summaryPath = path.join(outDir, 'summary.json');
 const failures = [];
