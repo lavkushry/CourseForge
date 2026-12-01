@@ -1,7 +1,8 @@
 # Capacity contract: 10,000 concurrent learners
 
-Status: proposed acceptance criteria, not measured results. Updated 2026-10-11.
-Companion to [the rewrite plan](GO_TYPESCRIPT_REWRITE_PLAN.md).
+Status: proposed acceptance criteria, not measured results. Workload pulse period
+re-versioned **2026-11-16** to match product keepalive (**jittered 4–5s**, design
+mean **5s**). Companion to [the rewrite plan](GO_TYPESCRIPT_REWRITE_PLAN.md).
 
 ## Workload definitions
 
@@ -10,13 +11,15 @@ transfers, requests per second, and running AI/lab jobs. A virtual user in an HT
 test is not proof of a decoded video playing in a browser.
 
 The target is 10,000 concurrent active learner sessions. Test both a mixed workload
-and an all-viewing workload. These initial profiles must be versioned with the test
-fixtures and adjusted if real usage evidence changes them.
+and an all-viewing workload. These profiles are versioned with the product pulse
+contract (`web/src/player/heartbeat.ts`, `playback.RecommendedClientPulseMax`) and
+must be adjusted again if real usage evidence changes them. **Passing local samples
+is not a 10k claim.**
 
-| Profile | Offered workload |
+| Profile | Offered workload (v2026-11-16) |
 | --- | --- |
-| Mixed learner load | 8,000 viewing sessions with one pulse/10s; 2,000 browsing learners with one action/5s; 20 new lesson starts/s and 10 note/progress writes/s |
-| All-viewing load | 10,000 viewing sessions with one pulse/10s; 20 starts/s, 20 seeks/s and 10 pause/resume transitions/s, including gateway authorization checks |
+| Mixed learner load | 8,000 viewing sessions with one pulse/**5s** (jittered 4–5s); 2,000 browsing learners with one action/5s; 20 new lesson starts/s and 10 note/progress writes/s |
+| All-viewing load | 10,000 viewing sessions with one pulse/**5s** (jittered 4–5s); 20 starts/s, 20 seeks/s and 10 pause/resume transitions/s, including gateway authorization checks |
 | Browsing action mix | 50% paginated catalog/detail, 25% search, 25% dashboard/progress; count actual HTTP calls per action |
 | Login burst | 10,000 distinct accounts over five minutes (~33.3 sign-ins/s); separate real password verification budget |
 | Reconnect storm | 2,000 viewers reconnect over 30s with jitter; enforce the configured upstream admission limits |
@@ -30,14 +33,21 @@ caches, and allowed/denied requests. Record query plans and cache hit rates.
 
 ## Arithmetic that drives the design
 
-The existing browser sends playback and ownership events every 10 seconds plus
-visible-page activity every 15 seconds. At 10,000 active visible lessons, this is
-approximately `10,000 / 10 + 10,000 / 10 + 10,000 / 15 = 2,667` periodic POST/s,
-before transition events and normal browsing. Consolidating into one 10-second
-pulse reduces periodic request count to about 1,000/s; database work must still be
-measured. Reducing requests does not automatically reduce every write.
+The TypeScript player keepalive is a **jittered 4–5s** heartbeat
+(`web/src/player/heartbeat.ts`; Go `RecommendedClientPulseMax=5s`), chosen to stay
+well under `playback.LeaseHoldTTL` (**40s**) under multi-learner load. Evidence: live
+Odysee **64×120s** at MaxTransfers failed with synchronized ~8s pulses (v1) and
+passed with staggered ≤5s + retry (v2). Jitter desynchronizes tabs so shared-IP / DB
+pulse paths are less likely to stampede.
 
-Do not store unbounded telemetry: 1,000 pulses/s is 86.4 million pulses/day if
+Open-model / all-viewing arithmetic now uses the **same 5s mean** as the product
+default. At 10,000 viewers that is about **2,000** periodic pulse POST/s before seeks
+and browsing (`10,000 / 5`); mixed load ≈ `8,000 / 5 = 1,600` viewing pulses/s plus
+browse actions. These are **design rates for the offered workload**, not measured
+10k throughput. Database work must still be measured. Reducing requests does not
+automatically reduce every write.
+
+Do not store unbounded telemetry: **2,000** pulses/s is ~172.8 million pulses/day if
 sustained. Keep the latest sequence/lease and interval aggregates transactionally,
 retain bounded detailed events under explicit retention, and measure storage/WAL
 growth. Never discard credit-bearing state before durable acknowledgement.
@@ -180,7 +190,11 @@ covers the complete path and the actual deployment.
 Go constant `playback.LeaseHoldTTL` (**40s**) is the authoritative hold window
 without a visible pulse. Long media Ranges must heartbeat within this TTL or the
 gateway surfaces lease conflict (**409**), distinct from MaxTransfers **503 busy**
-(`X-CourseForge-Media: busy`, `Retry-After` = `media.BusyRetryAfter`).
+(`X-CourseForge-Media: busy`, `Retry-After` = `media.BusyRetryAfter`). Product
+player keepalive is **4–5s jittered** (`HEARTBEAT_MAX_MS=5000`); capacity-doc offered
+profiles use the same **5s** mean (`perf/workloads/open-model-v2026-11-16.json`).
+Load probes should stagger pulses rather than fire N learners in lockstep (see
+Odysee 64×120s v1/v2).
 
 ### Bypass-off samples vs open model
 
@@ -198,4 +212,10 @@ selectors, require all runs ok). **Full gate** remains: ≥100 sessions, ~5‑mi
 media each, p95 per-session rebuffer ratio &lt;1%, seeks excluded. A **stepped**
 mediasim cohort (e.g. N=20 × 8s steady) may PASS a looser local threshold and still
 leave the full gate open — report both verdicts. Simulator PASS is not live Odysee
-QoE.
+QoE. Mid-step N=20×30s once failed fail-closed at **17/20** when Vite-proxied
+`/spatial` returned **503** and the `<video>` remounted empty (`readyState=0`);
+player soft-503→vendored spatial + harness remount recovery restored **20/20** on
+re-run and later **30/30** at the same 30s window — still not the full gate.
+Live Odysee **64×120s** at MaxTransfers failed once (**50%** 403 / synthetic pulse-599)
+with synchronized heartbeats; staggered **5s** pulse + retry re-ran at **0%** fail —
+report both; still ≠ CDN scale.

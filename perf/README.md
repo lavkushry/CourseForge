@@ -52,6 +52,12 @@ Scripts under `perf/k6/auth-playback-*.js` seed synthetic accounts against an
 open-registration rewrite API, then open/pulse playback leases. **Not** a
 capacity-doc open-model campaign and **not** a 10k claim.
 
+Product / capacity-doc keepalive (re-versioned 2026-11-16): jittered **4–5s**
+player pulse (`HEARTBEAT_MAX_MS=5000`, `RecommendedClientPulseMax`). Open-model
+design rates use **one pulse/5s** mean — see `docs/GO_TYPESCRIPT_CAPACITY.md`.
+These k6 smokes may pulse faster than 5s for short API stress; do not treat that
+iteration sleep as the capacity-doc offered load.
+
 | Script | Role |
 | --- | --- |
 | `auth-playback-smoke.js` | Constant-VU smoke; shared setup/`default` for siblings |

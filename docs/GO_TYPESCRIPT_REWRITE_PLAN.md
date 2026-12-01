@@ -137,9 +137,11 @@ embedded capabilities explicit: cross-origin embedded playback cannot provide th
 same tracking or seeking guarantees.
 
 Unify the three periodic transports into a versioned session pulse approximately
-every 10 seconds with jitter. Keep page visibility, playback position, elapsed time
-and ownership as separate fields. Preserve immediate pause/seek/end/takeover events,
-server-bounded credit, duplicate suppression and a bounded client retry queue.
+every **4–5 seconds with jitter** (max **5s**, `web/src/player/heartbeat.ts`; must
+stay well under `playback.LeaseHoldTTL` **40s**). Keep page visibility, playback
+position, elapsed time and ownership as separate fields. Preserve immediate
+pause/seek/end/takeover events, server-bounded credit, duplicate suppression and a
+bounded client retry queue.
 Acknowledge durable updates only after commit. Track explicit completion separately
 from coverage-based automatic completion; retain current rules unless deliberately
 changed in the behavior contract.
