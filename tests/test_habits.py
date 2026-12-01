@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from app import db, habits, engagement, auth
-from tests.test_academy import academy_env
+from test_academy import academy_env
 
 
 def pref(client, **changes):

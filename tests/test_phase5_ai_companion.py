@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main, db, tutor, companion
-from tests.test_academy import academy_env, PASSWORD
+from test_academy import academy_env, PASSWORD
 
 
 def test_phase5_timestamp_grounded_tutor_and_offline_fallback(academy_env, monkeypatch):
