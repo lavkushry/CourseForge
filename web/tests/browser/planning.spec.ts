@@ -243,6 +243,13 @@ test('daily controls retain revisions, uncertain retry keys and separate reporte
   await expect(page.locator('body')).not.toContainText('NaN');
 });
 test('weekly budgets, rest days and daily navigation', async ({ page }) => {
+  // PlanningView's constructor seeds studyDate/weekStart from the real
+  // clock (c.dateInZone('UTC'), i.e. new Date()) — correct product
+  // behavior (a planner should default to today), but it means this
+  // test's fixed "2026-10-12" expectation only held on the day it was
+  // written and silently rots as real time moves on. Freeze the clock to
+  // this file's own fixture date instead of chasing a moving target.
+  await page.clock.install({ time: new Date(at) });
   await fixtures(page);
   await mount(page, 'weekly');
   await page.getByLabel('Mon study minutes').fill('30');
@@ -259,12 +266,17 @@ test('focus restoration, pause, resume, finish and cancel keep server ownership'
   await page.getByRole('button', { name: 'Focus on current lesson' }).click();
   await page.getByLabel('Duration minutes').fill('1');
   await page.getByRole('button', { name: 'Start timer', exact: true }).click();
-  await expect(page.getByText('Focus · running', { exact: true })).toBeVisible();
+  // focus-tab.ts's status line appends " · <title>" whenever a session has
+  // one — "Focus on current lesson" always sets host.focusTitle from
+  // currentLesson(), so the real text always carries the lesson's title.
+  await expect(page.getByText('Focus · running · Synthetic lesson', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  await expect(page.getByText('Focus · paused', { exact: true })).toBeVisible();
+  await expect(page.getByText('Focus · paused · Synthetic lesson', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await page.getByRole('button', { name: 'Finish session', exact: true }).click();
-  await expect(page.getByText('No active timer', { exact: true })).toBeVisible();
+  // The empty-state text is a full sentence ("No active timer — start a
+  // measured focus session below."), not just this fragment.
+  await expect(page.getByText('No active timer', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Start timer', exact: true }).click();
   await page.getByRole('button', { name: 'Cancel session', exact: true }).click();
   const start = writes.find(w => w.path === '/focus/sessions');
