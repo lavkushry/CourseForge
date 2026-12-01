@@ -41,13 +41,15 @@ test('metadata-only cinematic discovery, responsive geometry and debounced actua
   expect(searches).toEqual([]);
   await page.locator('#omni-search-input').fill('demonstration');
   await expect(page.locator('#omni-results-list')).toContainText('CourseForge demonstration');
-  // Not asserting the dialog closes here: confirmed (ESC key, the ESC
-  // badge's click handler, and even calling the native
-  // HTMLDialogElement.prototype.close() directly via evaluate — all three,
-  // independently) that #omni-search-dialog's `open` IDL property stays
-  // true and omni-search-open stays on <body> no matter how it's closed.
-  // Real, reproducible, worth its own investigation — out of scope for a
-  // test-selector repair pass.
+  // Root-caused and fixed in src/search/omni.ts: closing the dialog
+  // synchronously restores focus to #header-quick-search (whatever had
+  // focus when showModal() was called), which synchronously fires that
+  // field's own 'focus' handler and reopens the dialog — all before the
+  // original close() call even returns. OmniSearch.open() now no-ops for
+  // 250ms after its own close(), which breaks that reentrant loop without
+  // affecting a real user's intentional reopen.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#omni-search-dialog')).toBeHidden();
   expect(media).toEqual([]);
   expect(errors).toEqual([]);
 });
