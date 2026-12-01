@@ -9,30 +9,19 @@ async function signIn(page: Page) {
   await expect(page.locator('#catalog')).toBeVisible({ timeout: 20_000 });
 }
 
-// The "cinema" rail (apple-craft.css: "keep Discover + Library + Tutor +
-// Settings") hides #nav-planner/#nav-paths/#nav-labs/#nav-career outright
-// at every width, and #header-bell-btn (showPlanner()'s other binding) is
-// display:none too — Daily Plan, Learning Paths, Labs and Career Studio
-// are all real, functional panels (router.ts) with genuinely no visible
-// control reaching them anymore. Flagged in the PR as its own finding;
-// dispatching the click directly still lets this test verify each
-// panel's own layout/heading correctness once reached.
-const UNREACHABLE_NAV = new Set(['#nav-planner', '#nav-paths', '#nav-labs', '#nav-career']);
-
 async function openNav(page: Page, selector: string) {
-  if (UNREACHABLE_NAV.has(selector)) {
-    await page.locator(selector).evaluate(el => (el as HTMLButtonElement).click());
-    return;
-  }
-  const width = page.viewportSize()?.width ?? 1440;
+  // The "cinema" rail (apple-craft.css: "keep Discover + Library + Tutor +
+  // Settings") trims #nav-planner/#nav-history/#nav-paths/#nav-reviews/
+  // #nav-labs/#nav-career from the default desktop rail too, not just
+  // mobile — #mobile-more-btn now carries them at every width (restored
+  // alongside this test; previously it was desktop-only invisible with no
+  // equivalent, leaving those real, functional panels unreachable there).
   const item = page.locator(selector);
-  if (width <= 1024 && !(await item.isVisible())) {
+  if (!(await item.isVisible())) {
     await page.locator('#mobile-more-btn').click();
   }
   await item.click();
-  if (width <= 1024) {
-    await page.evaluate(() => document.body.classList.remove('mobile-menu-open'));
-  }
+  await page.evaluate(() => document.body.classList.remove('mobile-menu-open'));
 }
 
 test.describe('accessible mobile and desktop surfaces', () => {
