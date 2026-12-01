@@ -20,7 +20,7 @@ async function decoded(page: Page): Promise<void> {
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
 }
 
@@ -126,7 +126,7 @@ test('a stalled transfer times out and recovers without keeping the old media lo
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 40_000 });
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
   expect(state.mediaProbes).toBeGreaterThanOrEqual(2);
   expect(state.mediaRequests).toBeGreaterThanOrEqual(2);

@@ -33,15 +33,15 @@ test('decodes real media, seeks, preserves speed, toggles theater and captures t
   page.on('pageerror', error => errors.push(error.message));
   await openLesson(page);
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(0.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(0.5);
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
   await page.locator('#speed').selectOption('1.5');
-  await expect.poll(() => page.locator('video').evaluate(video => video.playbackRate)).toBe(1.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.playbackRate)).toBe(1.5);
   await page.locator('#player-wrap').focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
   await page.getByRole('button', { name: 'Theater', exact: true }).click();
   await expect(page.locator('#theater')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Capture timestamp' }).click();
@@ -79,21 +79,21 @@ test('native controls remain usable if the optional Media Chrome asset fails', a
   await installContractFixture(context);
   await context.route('**/*media-chrome*', route => route.abort('failed'));
   await openLesson(page);
-  await expect.poll(() => page.locator('video').evaluate(video => video.controls)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.controls)).toBe(true);
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(0.3);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(0.3);
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
 });
 
 test('offline pauses, releases and reconnect requires explicit reclaim', async ({ page, context }) => {
   const state = await installContractFixture(context);
   await openLesson(page);
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(0.2);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(0.2);
   await context.setOffline(true);
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'suspended');
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
   await context.setOffline(false);
   await expect.poll(() => state.releases).toBeGreaterThan(0);
   const claims = state.claims;
@@ -107,23 +107,23 @@ test('offline pauses, releases and reconnect requires explicit reclaim', async (
 test('autoplay disabled stays on ended media; enabling waits until ended and countdown', async ({ page, context }) => {
   await installContractFixture(context);
   await openLesson(page);
-  await page.locator('video').evaluate(video => {
+  await page.locator('#lesson-video').evaluate(video => {
     video.currentTime = 29.5;
   });
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.ended)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.ended)).toBe(true);
   await expect(page.locator('#next-countdown')).toBeHidden();
   await page.waitForTimeout(1000);
   await expect(page.locator('#lesson-title')).toContainText('Lesson 1');
   await page.getByLabel('Play next lesson automatically').check();
   await page.locator('#restart').click();
-  await page.locator('video').evaluate(video => {
+  await page.locator('#lesson-video').evaluate(video => {
     video.currentTime = 28;
   });
   await page.locator('#play-toggle').click();
   await expect(page.locator('#lesson-title')).toContainText('Lesson 1');
   await expect(page.locator('#next-countdown')).toBeHidden();
-  await expect.poll(() => page.locator('video').evaluate(video => video.ended)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.ended)).toBe(true);
   await expect(page.locator('#next-countdown')).toBeVisible();
   await expect(page.locator('#lesson-title')).toContainText('Lesson 2', { timeout: 12_000 });
 });
@@ -132,7 +132,7 @@ test('canceling next countdown preserves the current lesson and drawer focus ret
   await installContractFixture(context);
   await openLesson(page);
   await page.getByLabel('Play next lesson automatically').check();
-  await page.locator('video').evaluate(video => {
+  await page.locator('#lesson-video').evaluate(video => {
     video.currentTime = 29.5;
   });
   await page.locator('#play-toggle').click();
@@ -182,5 +182,5 @@ test('second window needs explicit takeover and stale first window loses its lea
   await expect(second.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
   await page.locator('#speed').selectOption('1.25');
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'lost');
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
 });

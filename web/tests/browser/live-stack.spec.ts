@@ -48,14 +48,14 @@ test('isolated Go stack: sign in, decoded authorized media, durable note and pro
   await page.locator('#autoplay').uncheck();
   await page.locator('#speed').selectOption('1');
   await page.getByRole('button', { name: 'Restart', exact: true }).click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeLessThan(0.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeLessThan(0.5);
   const playbackStarted = Date.now();
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(1);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(1);
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
-  const decoded = await page.locator('video').evaluate(video => ({
+  const decoded = await page.locator('#lesson-video').evaluate(video => ({
     totalVideoFrames: video.getVideoPlaybackQuality().totalVideoFrames,
     presentedFrames:
       video.getVideoPlaybackQuality().totalVideoFrames - video.getVideoPlaybackQuality().droppedVideoFrames,
@@ -124,18 +124,18 @@ test('isolated Go stack: newly registered synthetic learner previews, enrolls an
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
   await page.locator('#speed').selectOption('1.5');
-  await expect.poll(() => page.locator('video').evaluate(video => video.playbackRate)).toBe(1.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.playbackRate)).toBe(1.5);
   await page.locator('#player-wrap').focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(9);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(9);
   await page.locator('#play-toggle').click();
   await expect(page.locator('#save-status')).toHaveText('Progress saved');
-  const pausedAt = await page.locator('video').evaluate(video => video.currentTime);
+  const pausedAt = await page.locator('#lesson-video').evaluate(video => video.currentTime);
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(pausedAt + 0.25);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(pausedAt + 0.25);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });
@@ -172,7 +172,7 @@ test('isolated Go stack: explicit second-window takeover and offline suspension 
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
   const second = await context.newPage();
   await openLesson(second, false);
@@ -198,26 +198,26 @@ test('isolated Go stack: explicit second-window takeover and offline suspension 
     contentType: 'application/json',
   });
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'lost');
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
   await second.locator('#play-toggle').click();
   await expect
-    .poll(() => second.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => second.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
-  const displacedPosition = await page.locator('video').evaluate(video => video.currentTime);
+  const displacedPosition = await page.locator('#lesson-video').evaluate(video => video.currentTime);
   await page.locator('#resume-here').click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'conflict');
   await page.getByRole('button', { name: 'Move playback here', exact: true }).click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeCloseTo(displacedPosition, 1);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeCloseTo(displacedPosition, 1);
   await second.locator('#speed').selectOption('1.5');
   await expect(second.locator('#player-wrap')).toHaveAttribute('data-state', 'lost');
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.currentTime))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime))
     .toBeGreaterThan(displacedPosition + 0.1);
   await context.setOffline(true);
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'suspended');
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
   await context.setOffline(false);
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'suspended');
   await page.getByRole('button', { name: 'Resume here', exact: true }).first().click();
@@ -300,7 +300,7 @@ test('isolated Go stack: revoked sign-in stops playback and opens sign-in recove
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
   await page.locator('#play-toggle').click();
   await expect
-    .poll(() => page.locator('video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
+    .poll(() => page.locator('#lesson-video').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames))
     .toBeGreaterThan(0);
   const authResponse = await context.request.get(`${origin}/api/v1/auth/me`);
   expect(authResponse.status()).toBe(200);
@@ -312,7 +312,7 @@ test('isolated Go stack: revoked sign-in stops playback and opens sign-in recove
   expect(logout.ok()).toBe(true);
   await page.locator('#speed').selectOption('1.25');
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'unauthenticated');
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
   await page.getByRole('button', { name: 'Sign in again', exact: true }).click();
   await expect(page.locator('#login-form').locator('button[type="submit"]')).toBeVisible();
 });

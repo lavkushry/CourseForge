@@ -24,10 +24,10 @@ test('Desktop: Dribbble 27155177 Theme verification at 1440x900', async ({ page,
 
   // Play and seek video to establish playback and active scrubber position
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(v => v.currentTime)).toBeGreaterThan(0.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(v => v.currentTime)).toBeGreaterThan(0.5);
 
   // Seek forward to ~12s
-  await page.locator('video').evaluate(v => {
+  await page.locator('#lesson-video').evaluate(v => {
     v.currentTime = 12.5;
   });
   await page.waitForTimeout(500);
@@ -177,7 +177,7 @@ test('Mobile: Dribbble 27155177 Theme verification at 390x844', async ({ page, c
 
   // Play video
   await page.locator('#play-toggle').click();
-  await expect.poll(() => page.locator('video').evaluate(v => v.currentTime)).toBeGreaterThan(0.5);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(v => v.currentTime)).toBeGreaterThan(0.5);
 
   const playerWrap = page.locator('#player-wrap');
   await expect(playerWrap).toBeVisible();

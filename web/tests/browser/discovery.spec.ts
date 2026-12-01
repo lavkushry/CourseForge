@@ -79,15 +79,15 @@ test('continue learning opens the actual learner lesson; catalog navigation rele
   await page.locator('#player-wrap').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.locator('#continue-section')).toBeVisible();
   await page.getByRole('button', { name: 'Resume Lesson 1 — Playback and progress' }).click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready');
-  await expect.poll(() => page.locator('video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeGreaterThan(10);
   await page.getByRole('button', { name: 'Courses', exact: true }).click();
   await expect(page.locator('#classroom')).toBeHidden();
-  expect(await page.locator('video').evaluate(video => video.paused)).toBe(true);
+  expect(await page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
 });
 
 test('keyboard navigation, action focus and reduced motion remain usable', async ({ page, context }) => {
