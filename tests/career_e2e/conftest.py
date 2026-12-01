@@ -13,12 +13,9 @@ from fastapi.testclient import TestClient
 # RESUME_ROOT stays the harness path - its data files are the frozen snapshot.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESUME_ROOT = Path("/Users/lavkushkumar/Desktop/Resume")
-WORKER_DIR = REPO_ROOT / "services" / "career_worker"
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(WORKER_DIR) not in sys.path:
-    sys.path.insert(0, str(WORKER_DIR))
 
 from services.career_worker.app import app
 from services.career_worker.adapters.simulation_adapter import SimulationAdapter

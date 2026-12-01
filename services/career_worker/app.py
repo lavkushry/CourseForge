@@ -3,14 +3,17 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 
-# Ensure both CourseForge root and career_worker directory are in sys.path
+# Every import in this module (and its submodules) uses the fully-qualified
+# services.career_worker.* path, so only the repo root needs to be importable.
+# Putting this directory on sys.path too made a bare `app.py` shadow the
+# unrelated top-level app/ package for the rest of a pytest session (any
+# other test importing `from app import ...` after this module got loaded
+# would resolve to this file instead) — broke all of tests/test_*.py when
+# collected in the same run as tests/career_e2e/.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WORKER_DIR = Path(__file__).resolve().parent
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(WORKER_DIR) not in sys.path:
-    sys.path.insert(0, str(WORKER_DIR))
 
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field

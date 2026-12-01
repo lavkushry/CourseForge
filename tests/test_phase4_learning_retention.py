@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import db, retention, engagement
-from tests.test_academy import academy_env
+from test_academy import academy_env
 
 
 def test_quiz_generation_and_scoring(academy_env):
