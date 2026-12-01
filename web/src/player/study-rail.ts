@@ -42,6 +42,7 @@ export class StudyRail {
 
   // Notes state
   private notes: Note[] = [];
+  private pendingNote: { lessonId: string; content: string; key: string } | null = null;
   private notesLoaded = false;
   private notesLoading = false;
   private notesError = '';
@@ -100,6 +101,7 @@ export class StudyRail {
       this.notesLoading = false;
       this.notesError = '';
       this.notes = [];
+      this.pendingNote = null;
       this.quizLoading = false;
       this.quizError = '';
       this.quizData = null;
@@ -787,14 +789,26 @@ export class StudyRail {
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      const lessonId = this.activeLesson!.id;
       const content = input.value.trim();
       if (!content) return;
       addBtn.disabled = true;
+      // Reuse the same idempotency key across a retry of the same
+      // lesson+content so a lost acknowledgement can't double-submit —
+      // mirrors classroom.ts's ctx.noteSubmission for the legacy panel.
+      if (
+        !this.pendingNote ||
+        this.pendingNote.lessonId !== lessonId ||
+        this.pendingNote.content !== content
+      ) {
+        this.pendingNote = { lessonId, content, key: `note_${Date.now()}_${Math.random()}` };
+      }
+      const submission = this.pendingNote;
       try {
-        const key = `note_${Date.now()}_${Math.random()}`;
-        const newNote = await this.options.api.createNote(this.activeLesson!.id, currentSec, content, key);
+        const newNote = await this.options.api.createNote(lessonId, currentSec, content, submission.key);
         this.notes.unshift(newNote);
         input.value = '';
+        this.pendingNote = null;
         this.render();
       } catch (err) {
         alert(errorMessage(err));

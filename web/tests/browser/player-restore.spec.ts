@@ -79,9 +79,12 @@ test('timeline scrubbing and in-player pause/restart decode real frames without 
     .toBeGreaterThan(0);
   // #play-toggle is a legacy proxy kept for background sync — display:none
   // in chrome.css, so it fails Playwright's actionability check the same
-  // way a real user couldn't click it. The visible delegate is
-  // .cinema-center-play (label flips between "Play lesson"/"Pause lesson").
-  await player.locator('.cinema-center-play').click();
+  // way a real user couldn't click it. .cinema-center-play (the big
+  // overlay button) is only shown while paused — chrome.css sets
+  // `.cinema-center-actions.is-playing { visibility: hidden }` once
+  // playback starts, Netflix-style — so pausing again uses the always-
+  // visible transport control, media-play-button, instead.
+  await player.locator('media-play-button').click();
   const timeline = player.locator('media-time-range');
   const box = await timeline.boundingBox();
   if (!box) throw new Error('Timeline must have an interactive rectangle.');
@@ -97,11 +100,10 @@ test('timeline scrubbing and in-player pause/restart decode real frames without 
   // exist.
   await page.locator('#restart').evaluate(el => (el as HTMLButtonElement).click());
   await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.currentTime)).toBeLessThan(0.5);
-  // restart() resumes playback itself (confirmed by direct observation —
-  // center-play's label reads "Pause lesson" right after, not "Play
-  // lesson"); no extra click needed or possible against the already-
-  // playing state.
-  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(false);
+  // restart() is just seek(0) (controller.ts) — it doesn't touch play
+  // state. The video was explicitly paused above via media-play-button,
+  // so it stays paused through the seek and the restart.
+  await expect.poll(() => page.locator('#lesson-video').evaluate(video => video.paused)).toBe(true);
 });
 
 test('fullscreen keeps playback settings and course navigation inside the active player', async ({ page, context }) => {
