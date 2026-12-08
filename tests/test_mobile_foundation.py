@@ -1,4 +1,4 @@
-from tests.test_academy import academy_env
+from test_academy import academy_env
 
 
 def test_bootstrap_is_private_and_enrollment_scoped(academy_env):
