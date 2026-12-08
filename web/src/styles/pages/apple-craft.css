@@ -1522,10 +1522,15 @@ html[data-theme='light'] body.home-cinema.home-cinema-scrolled .site-header.lms-
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    min-width: 32px !important;
-    min-height: 32px !important;
-    width: 32px !important;
-    height: 32px !important;
+    /* Box stays a 44px touch target; the icon below is sized separately
+       (18px) so the control still reads as compact. #back has no keyboard
+       shortcut — it's the only way out of the lesson, so it can't be
+       shrunk below the touch-target minimum the way the other icon
+       buttons in this block can (those have Ctrl+B/Ctrl+K equivalents). */
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
     padding: 0 !important;
     margin: 0 4px 0 0 !important;
     border-radius: 980px !important;

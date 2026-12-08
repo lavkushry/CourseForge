@@ -14,13 +14,10 @@ async function login(page: Page): Promise<void> {
 
 async function openLesson(page: Page): Promise<void> {
   await login(page);
-  await page.getByRole('button', { name: 'Open course' }).click();
-  if (await page.locator('#lesson-list').isVisible()) {
-    await page.locator('#lesson-list button').first().click();
-  } else if (await page.getByRole('button', { name: 'Lessons', exact: true }).isVisible()) {
-    await page.getByRole('button', { name: 'Lessons', exact: true }).click();
-    await page.locator('#drawer-lessons button').first().click();
-  }
+  // "Open course" no longer exists — the featured hero's "Play" button is
+  // the real, current entry point (same pattern used throughout this PR's
+  // other repaired test files), and it already lands on the first lesson.
+  await page.getByRole('region', { name: 'Featured course' }).getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('#player-wrap')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
 }
 
@@ -100,8 +97,12 @@ test.describe('responsive layout quality', () => {
           if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
           const rect = el.getBoundingClientRect();
           if (rect.width === 0 || rect.height === 0) return false;
-          // Skip visually clipped / offscreen chrome that is intentionally sr-only.
+          // Skip visually clipped / offscreen chrome that is intentionally sr-only
+          // (e.g. #logout — a legacy proxy with a real, visible alternative in
+          // Settings, same exclusion used elsewhere in this suite).
           if (el.classList.contains('sr-only-actionable')) return false;
+          const isClipHidden = style.clip === 'rect(0px, 0px, 0px, 0px)';
+          if (isClipHidden) return false;
           return rect.width + 0.5 < min || rect.height + 0.5 < min;
         });
         return nodes.slice(0, 12).map(el => ({
